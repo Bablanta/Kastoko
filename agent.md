@@ -5,7 +5,7 @@ Dokumen ini berisi aturan baku dan ringkasan konteks bagi AI Agent dalam mengemb
 ---
 
 ## ⚡ Ringkasan Cepat Konteks Proyek (Executive Context for New Agents)
-* **Aplikasi**: KasToko (Autocash) - Kasir & Servis Toko v0.0.10.
+* **Aplikasi**: KasToko (Autocash) - Kasir & Servis Toko v0.0.11.
 * **Fitur Terakhir**: **Master Kas** (4 Pos Kas: Aset 30%, Owner 30%, Investor 30%, Bonus 10% sinkron 100% dengan Total Hasil Toko).
 * **Arsitektur**: Frontend [index.html](file:///E:/KasToko/index.html), Styling [style.css](file:///E:/KasToko/style.css), Backend [server.py](file:///E:/KasToko/server.py), Database `pembukuan.db` (SQLite).
 * **Target Server**: Ubuntu Server `http://192.168.1.8:8080` (SSH: `bablanta@192.168.1.8`).

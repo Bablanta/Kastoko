@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Autocash - Pembukuan & Servis Toko</title>
-    <link rel="stylesheet" href="style.css?v=0.0.10">
+    <link rel="stylesheet" href="style.css?v=0.0.11">
     <style>
         /* Force Settings Modal Persegi Panjang & Scrollable Atas-Bawah */
         .settings-modal-card {
@@ -490,7 +490,7 @@
             <div class="settings-modal-header">
                 <div style="display: flex; align-items: center; gap: 8px;">
                     <span style="font-size: 20px;">⚙️</span>
-                    <h2 style="margin: 0; text-align: left; font-size: 18px; color: var(--accent-color);">Pengaturan Aplikasi v0.0.10</h2>
+                    <h2 style="margin: 0; text-align: left; font-size: 18px; color: var(--accent-color);">Pengaturan Aplikasi v0.0.11</h2>
                 </div>
                 <button class="toast-close" style="font-size: 20px; padding: 2px 8px; cursor: pointer;" onclick="closeSettingsModal()" title="Tutup">✕</button>
             </div>
@@ -3208,6 +3208,39 @@
     var chartInstance = null;
     var lastSyncDataHash = '';
     var currentBookView = 'harian';
+    var allUsersCache = [];
+
+    // ========================================================
+    // SINKRONISASI PENGGUNA & PERSEN JASA TEKNISI (SEMUA ROLE)
+    // ========================================================
+    function loadAllUsers(callback) {
+        var queryStr = '';
+        if (currentUser) {
+            queryStr = '?role=' + encodeURIComponent(currentUser.role || '') + '&actor=' + encodeURIComponent(currentUser.username || '');
+        }
+        fetch('/api/users' + queryStr)
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                if (data && data.success && Array.isArray(data.users)) {
+                    allUsersCache = data.users;
+                    // Jika user saat ini adalah teknisi, sinkronkan juga persen_jasa di currentUser
+                    if (currentUser && currentUser.role === 'teknisi') {
+                        var myU = allUsersCache.find(function(u) {
+                            return u.id === currentUser.id || (u.username && u.username.toLowerCase() === (currentUser.username || '').toLowerCase());
+                        });
+                        if (myU && myU.persen_jasa !== undefined && myU.persen_jasa !== null) {
+                            currentUser.persen_jasa = Number(myU.persen_jasa);
+                            sessionStorage.setItem('autocash_current_user', JSON.stringify(currentUser));
+                        }
+                    }
+                }
+                if (typeof callback === 'function') callback(allUsersCache);
+            })
+            .catch(function(e) {
+                console.warn("Gagal sinkronisasi data pengguna:", e);
+                if (typeof callback === 'function') callback(allUsersCache);
+            });
+    }
 
     // ========================================================
     // AUTO-CAPITALIZE TIAP KATA (TITLE CASE) INPUT DATA MANUAL
@@ -5978,6 +6011,11 @@
         updateTechFilterDropdown();
         document.getElementById('rekapTeknisiModal').style.display = 'flex';
         renderRekapTeknisiData();
+        // Selalu ambil persentase teknisi terbaru dari database agar tersinkron realtime di semua role (Superadmin, Admin, Teknisi)
+        loadAllUsers(function() {
+            updateTechFilterDropdown();
+            renderRekapTeknisiData();
+        });
     }
 
     function closeRekapTeknisiModal() {
@@ -6175,16 +6213,19 @@
                     var pct = st.total > 0 ? Math.round((st.selesai / st.total) * 100) : 0;
                     var badgeColor = (tName === '⚠️ Tanpa Teknisi') ? '#ef4444' : '#7c3aed';
 
-                    // Cari % Jasa teknisi
+                    // Cari % Jasa teknisi secara realtime dari database
                     var pctJasa = 20.0;
                     if (tName !== '⚠️ Tanpa Teknisi') {
-                        if (currentUser && currentUser.role === 'teknisi' && ((currentUser.fullname || '').trim().toLowerCase() === tName.toLowerCase() || currentUser.username.toLowerCase() === tName.toLowerCase())) {
+                        var normTName = (tName || '').trim().toLowerCase();
+                        if (currentUser && currentUser.role === 'teknisi' && ((currentUser.fullname || '').trim().toLowerCase() === normTName || (currentUser.username || '').trim().toLowerCase() === normTName)) {
                             if (currentUser.persen_jasa !== undefined && currentUser.persen_jasa !== null) {
                                 pctJasa = Number(currentUser.persen_jasa);
                             }
                         } else if (typeof allUsersCache !== 'undefined' && Array.isArray(allUsersCache)) {
                             var uObj = allUsersCache.find(function(u) {
-                                return (u.fullname || '').trim().toLowerCase() === tName.toLowerCase() || (u.username || '').trim().toLowerCase() === tName.toLowerCase();
+                                var uFull = (u.fullname || '').trim().toLowerCase();
+                                var uUser = (u.username || '').trim().toLowerCase();
+                                return (uFull && uFull === normTName) || (uUser && uUser === normTName);
                             });
                             if (uObj && uObj.persen_jasa !== undefined && uObj.persen_jasa !== null) {
                                 pctJasa = Number(uObj.persen_jasa);
@@ -6294,7 +6335,7 @@
         // 1. Tabel Performa Teknisi
         html += '<h3>1. Ringkasan Performa & Omset per Teknisi</h3>';
         html += '<table><thead><tr>';
-        html += '<th class="text-center">No</th><th>Nama Teknisi</th><th class="text-center">Tiket Ditangani</th><th class="text-center">Selesai/Ambil</th><th class="text-center">Dalam Proses</th><th class="text-right">Total SPP (Rp)</th><th class="text-right">Total Jasa (Rp)</th><th class="text-right">Total Omset (Rp)</th>';
+        html += '<th class="text-center">No</th><th>Nama Teknisi</th><th class="text-center">Tiket Ditangani</th><th class="text-center">Selesai/Ambil</th><th class="text-center">Dalam Proses</th><th class="text-right">Total SPP (Rp)</th><th class="text-right">Total Jasa (Rp)</th><th class="text-right">Total Omset (Rp)</th><th class="text-center">% Jasa</th><th class="text-right">Bagi Hasil (Rp)</th>';
         html += '</tr></thead><tbody>';
 
         var techStats = {};
@@ -6320,8 +6361,26 @@
         });
 
         var no = 1;
+        var grandBagiHasil = 0;
         Object.keys(techStats).sort().forEach(function(t) {
             var st = techStats[t];
+            var pctJasa = 20.0;
+            if (t !== '⚠️ Tanpa Teknisi' && t !== 'Tanpa Teknisi') {
+                var normT = (t || '').trim().toLowerCase();
+                if (typeof allUsersCache !== 'undefined' && Array.isArray(allUsersCache)) {
+                    var uObj = allUsersCache.find(function(u) {
+                        var uFull = (u.fullname || '').trim().toLowerCase();
+                        var uUser = (u.username || '').trim().toLowerCase();
+                        return (uFull && uFull === normT) || (uUser && uUser === normT);
+                    });
+                    if (uObj && uObj.persen_jasa !== undefined && uObj.persen_jasa !== null) {
+                        pctJasa = Number(uObj.persen_jasa);
+                    }
+                }
+            }
+            var techBagi = (t === '⚠️ Tanpa Teknisi' || t === 'Tanpa Teknisi') ? 0 : Math.round(st.jasa * (pctJasa / 100));
+            grandBagiHasil += techBagi;
+
             html += '<tr>';
             html += '<td class="text-center">' + (no++) + '</td>';
             html += '<td><b>' + escapeHtml(t) + '</b></td>';
@@ -6331,6 +6390,8 @@
             html += '<td class="text-right">' + st.spp + '</td>';
             html += '<td class="text-right">' + st.jasa + '</td>';
             html += '<td class="text-right">' + st.omset + '</td>';
+            html += '<td class="text-center">' + (t.includes('Tanpa Teknisi') ? '-' : (pctJasa + '%')) + '</td>';
+            html += '<td class="text-right">' + techBagi + '</td>';
             html += '</tr>';
         });
 
@@ -6342,6 +6403,8 @@
         html += '<td class="text-right">' + grandSpp + '</td>';
         html += '<td class="text-right">' + grandJasa + '</td>';
         html += '<td class="text-right">' + grandOmset + '</td>';
+        html += '<td class="text-center">-</td>';
+        html += '<td class="text-right">' + grandBagiHasil + '</td>';
         html += '</tr></tbody></table>';
 
         // 2. Tabel Rincian SPP
@@ -8756,6 +8819,7 @@
         loadTransactions();
         loadSettings();
         loadAvailablePrinters();
+        loadAllUsers();
 
         // Load data servis & pelanggan
         loadServices();
@@ -10050,6 +10114,7 @@
             applyRolePermissions();
             loadTransactions();
             loadServices();
+            loadAllUsers();
 
             if (currentUser.role === 'superadmin') {
                 checkPendingUsers();
@@ -11612,7 +11677,7 @@
     // ========================================================
     // MODUL MANAJEMEN PENGGUNA & OTORISASI AKUN (SUPERADMIN)
     // ========================================================
-    var allUsersCache = [];
+    // allUsersCache dideklarasikan secara global di bagian atas
     var currentUserTab = 'pending';
 
     function checkPendingUsers() {
@@ -11694,19 +11759,10 @@
     }
 
     function loadUsersList() {
-        fetch('/api/users')
-            .then(function(res) { return res.json(); })
-            .then(function(data) {
-                if (data && data.success) {
-                    allUsersCache = data.users || [];
-                    renderUsersList();
-                    checkPendingUsers();
-                }
-            })
-            .catch(function(e) {
-                console.error("Gagal memuat pengguna:", e);
-                showToast("Gagal memuat daftar pengguna.", "warning");
-            });
+        loadAllUsers(function() {
+            renderUsersList();
+            checkPendingUsers();
+        });
     }
 
     function renderUsersList() {
@@ -11994,7 +12050,7 @@
                 if (typeof renderBagiHasilTeknisi === 'function') renderBagiHasilTeknisi();
                 
                 // 5. Update tabel rekap teknisi jika sedang dibuka
-                if (typeof renderRekapTeknisiTable === 'function') renderRekapTeknisiTable();
+                if (typeof renderRekapTeknisiData === 'function') renderRekapTeknisiData();
             } else {
                 showToast("Gagal mengubah persentase jasa: " + ((data && data.message) || 'Terjadi kesalahan.'), "error");
             }

@@ -6,7 +6,7 @@
 
 ## 1. Identitas & Status Proyek Terkini
 * **Nama Aplikasi**: **KasToko (Autocash)** - Sistem Kasir, Servis HP/Laptop, dan Pembukuan Toko.
-* **Versi Aktif**: **v0.0.10** (November 2026).
+* **Versi Aktif**: **v0.0.11** (November 2026).
 * **Cabang Git**: `main` (commit sinkronisasi Master Kas).
 * **Target Server Produksi**: Ubuntu Server di `http://192.168.1.8:8080` (SSH: `bablanta@192.168.1.8:/home/bablanta/Kastoko`).
 
