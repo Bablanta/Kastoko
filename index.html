@@ -2611,6 +2611,95 @@
                 </div>
             </div>
         </div>
+
+        <!-- KARTU KHUSUS ROLE ADMIN: HASIL SERVISAN DIAMBIL/LUNAS HARI INI & BAGI HASIL TEKNISI -->
+        <div class="card" id="cardHasilServisHariIniAdmin" style="display: none; background: var(--card-bg, #ffffff); border: 1.5px solid #0284c7; border-radius: 10px; margin-top: 0px; margin-bottom: 12px; padding: 10px 14px; box-shadow: 0 2px 10px rgba(2, 132, 199, 0.08);">
+            
+            <!-- Header Kartu -->
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 10px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 18px; background: #e0f2fe; color: #0284c7; padding: 3px 6px; border-radius: 6px; border: 1px solid #bae6fd;">💵</span>
+                    <div>
+                        <h3 style="margin: 0; font-size: 14px; color: #0284c7; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+                            Hasil Servis Lunas &amp; Diambil Hari Ini
+                            <span id="badgePersenJasaAdminReview" style="font-size: 11px; background: #0284c7; color: #ffffff; padding: 2px 8px; border-radius: 10px; font-weight: 600;">Semua Teknisi</span>
+                        </h3>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">
+                            Khusus Kasir / Admin • Status Servis: <b>Diambil / Lunas Hari Ini</b> (<span id="labelTglHariIniAdmin">-</span>)
+                        </div>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <div style="display: flex; align-items: center; gap: 5px;">
+                        <label style="font-size: 11px; font-weight: 600; color: var(--text-muted);">Pilih Teknisi:</label>
+                        <select id="selectTechReviewAdmin" onchange="renderHasilServisHariIniAdmin()" style="height: 28px; font-size: 11px; padding: 0 6px; border-radius: 6px; border: 1px solid #bae6fd; background: var(--input-bg, #fff); color: var(--text-color); cursor: pointer; font-weight: 500;">
+                            <option value="">👨‍🔧 Semua Teknisi (Akumulasi)</option>
+                        </select>
+                    </div>
+                    <button type="button" class="btn" onclick="renderHasilServisHariIniAdmin()" style="height: 28px; padding: 0 8px; font-size: 11px; background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd; border-radius: 6px; cursor: pointer; font-weight: 600;" title="Segarkan data hari ini">🔄</button>
+                    <button type="button" class="btn" onclick="filterServiceTableToTodayPicked()" style="height: 28px; background: #0284c7; color: #ffffff; border: none; font-size: 11px; font-weight: 600; padding: 0 10px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;" title="Lihat daftar tiket yang masuk dalam hitungan ini">
+                        📋 Rincian Tiket Hari Ini
+                    </button>
+                </div>
+            </div>
+
+            <!-- 5 Card KPI Kompak -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px;">
+                
+                <!-- 1. Unit Selesai / Diambil -->
+                <div style="background: var(--input-bg, #ffffff); border: 1.5px solid #bae6fd; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 1px 4px rgba(2, 132, 199, 0.05);">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 11px; color: #0284c7; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;">📱 Unit Diambil</span>
+                        <span style="font-size: 14px;">📦</span>
+                    </div>
+                    <div style="font-size: 18px; font-weight: 800; color: #0284c7; margin-top: 4px;" id="valAdminTodayUnit">0 Unit</div>
+                </div>
+
+                <!-- 2. Total Omset Servis -->
+                <div style="background: var(--input-bg, #ffffff); border: 1.5px solid #bae6fd; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 1px 4px rgba(2, 132, 199, 0.05);">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 11px; color: #107c41; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;">📊 Omset Servis</span>
+                        <span style="font-size: 14px;">📈</span>
+                    </div>
+                    <div style="font-size: 18px; font-weight: 800; color: #107c41; margin-top: 4px;" id="valAdminTodayOmset">Rp 0</div>
+                </div>
+
+                <!-- 3. Modal SPP -->
+                <div style="background: var(--input-bg, #ffffff); border: 1.5px solid #bae6fd; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 1px 4px rgba(2, 132, 199, 0.05);">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 11px; color: #dc2626; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;">🔩 Modal SPP</span>
+                        <span style="font-size: 14px;">⚙️</span>
+                    </div>
+                    <div style="font-size: 18px; font-weight: 800; color: #dc2626; margin-top: 4px;" id="valAdminTodaySpp">Rp 0</div>
+                </div>
+
+                <!-- 4. Bagi Hasil Teknisi -->
+                <div style="background: linear-gradient(135deg, rgba(2, 132, 199, 0.12) 0%, rgba(3, 105, 161, 0.04) 100%), var(--card-bg, #ffffff); border: 1.5px solid #0284c7; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.08);">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 11px; color: #0369a1; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;">💰 Bagi Hasil Teknisi</span>
+                        <span style="font-size: 15px;">💵</span>
+                    </div>
+                    <div style="font-size: 19px; font-weight: 900; color: #0284c7; margin-top: 4px;" id="valAdminTodayBagiHasil">Rp 0</div>
+                    <div style="font-size: 9.5px; color: #0369a1; font-weight: 600; margin-top: 4px; border-top: 1px dashed rgba(2, 132, 199, 0.25); padding-top: 4px;" id="valAdminTodayRumusDetail">
+                        Rumus: (Omset Rp 0 − SPP Rp 0) × 0% = Rp 0
+                    </div>
+                </div>
+
+                <!-- 5. Hak Kas Toko (Net Bersih Toko) -->
+                <div style="background: var(--input-bg, #ffffff); border: 1.5px solid #107c41; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 1px 4px rgba(16, 124, 65, 0.05);">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 11px; color: #107c41; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;">🏢 Bersih Toko</span>
+                        <span style="font-size: 14px;">🏪</span>
+                    </div>
+                    <div style="font-size: 18px; font-weight: 800; color: #107c41; margin-top: 4px;" id="valAdminTodayHakToko">Rp 0</div>
+                    <div style="font-size: 9.5px; color: var(--text-muted); font-weight: 500; margin-top: 4px; border-top: 1px dashed var(--border-color); padding-top: 4px;">
+                        Laba Jasa Toko setelah dipotong Hak Teknisi
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
         </div> <!-- /dashboardPembukuanView -->
 
         <!-- 2. TAMPILAN DASHBOARD SERVIS & REPARASI -->
@@ -3233,6 +3322,11 @@
                             sessionStorage.setItem('autocash_current_user', JSON.stringify(currentUser));
                         }
                     }
+                    // Jika admin: sinkronkan dropdown teknisi & hitung ulang card hari ini
+                    if (currentUser && currentUser.role === 'admin') {
+                        if (typeof updateAdminTechReviewDropdown === 'function') updateAdminTechReviewDropdown();
+                        if (typeof renderHasilServisHariIniAdmin === 'function') renderHasilServisHariIniAdmin();
+                    }
                 }
                 if (typeof callback === 'function') callback(allUsersCache);
             })
@@ -3419,6 +3513,11 @@
             if (viewServis) viewServis.style.display = 'none';
             if (viewPembukuan) viewPembukuan.style.display = 'block';
             if (titleText) titleText.innerText = 'Dashboard Pembukuan Toko';
+            // Render card hasil servis hari ini untuk admin
+            if (currentUser && currentUser.role === 'admin') {
+                if (typeof updateAdminTechReviewDropdown === 'function') updateAdminTechReviewDropdown();
+                if (typeof renderHasilServisHariIniAdmin === 'function') renderHasilServisHariIniAdmin();
+            }
         }
         localStorage.setItem('autocash_main_dashboard', view);
     }
@@ -4659,6 +4758,9 @@
                     if (currentUser && currentUser.role === 'teknisi') {
                         renderBagiHasilTeknisi();
                     }
+                    if (currentUser && currentUser.role === 'admin') {
+                        renderHasilServisHariIniAdmin();
+                    }
                     if (isManual) {
                         showToast("Data servis berhasil disinkronkan!", "success");
                     }
@@ -4685,6 +4787,9 @@
                         updateServiceKPI();
                         if (currentUser && currentUser.role === 'teknisi') {
                             renderBagiHasilTeknisi();
+                        }
+                        if (currentUser && currentUser.role === 'admin') {
+                            renderHasilServisHariIniAdmin();
                         }
                     }
                 }
@@ -10311,6 +10416,153 @@
         if (srvCard) srvCard.scrollIntoView({ behavior: 'smooth' });
     }
 
+    // ========================================================
+    // CARD HASIL SERVIS HARI INI (KHUSUS ROLE ADMIN)
+    // ========================================================
+
+    function getTechCommissionPercent(techName) {
+        var normT = (techName || '').trim().toLowerCase();
+        if (!normT || normT === 'tanpa teknisi' || normT === '⚠️ tanpa teknisi') return 0;
+        if (typeof allUsersCache !== 'undefined' && Array.isArray(allUsersCache)) {
+            var uObj = allUsersCache.find(function(u) {
+                var uFull = (u.fullname || '').trim().toLowerCase();
+                var uUser = (u.username || '').trim().toLowerCase();
+                return (uFull && uFull === normT) || (uUser && uUser === normT);
+            });
+            if (uObj && uObj.persen_jasa !== undefined && uObj.persen_jasa !== null) {
+                return Number(uObj.persen_jasa);
+            }
+        }
+        return 20.0;
+    }
+
+    function updateAdminTechReviewDropdown() {
+        var sel = document.getElementById('selectTechReviewAdmin');
+        if (!sel) return;
+        var curVal = sel.value;
+        var techs = {};
+        if (typeof allUsersCache !== 'undefined' && Array.isArray(allUsersCache)) {
+            allUsersCache.forEach(function(u) {
+                if (u.role === 'teknisi' && u.status === 'active') {
+                    var n = (u.fullname || u.username || '').trim();
+                    if (n) techs[n] = (u.persen_jasa !== undefined && u.persen_jasa !== null) ? Number(u.persen_jasa) : 20.0;
+                }
+            });
+        }
+        if (Array.isArray(services)) {
+            services.forEach(function(s) {
+                var n = (s.teknisi_nama || '').trim();
+                if (n && n !== '-' && n !== 'Tanpa Teknisi' && n !== '⚠️ Tanpa Teknisi' && !techs[n]) {
+                    techs[n] = getTechCommissionPercent(n);
+                }
+            });
+        }
+        sel.innerHTML = '<option value="">👨‍🔧 Semua Teknisi (Akumulasi)</option>';
+        Object.keys(techs).sort().forEach(function(tName) {
+            var opt = document.createElement('option');
+            opt.value = tName;
+            opt.textContent = '👨‍🔧 ' + tName + ' (' + techs[tName] + '%)';
+            sel.appendChild(opt);
+        });
+        if (curVal && techs.hasOwnProperty(curVal)) sel.value = curVal;
+    }
+
+    function renderHasilServisHariIniAdmin() {
+        var card = document.getElementById('cardHasilServisHariIniAdmin');
+        if (!card || !currentUser || currentUser.role !== 'admin') return;
+        var sel = document.getElementById('selectTechReviewAdmin');
+        var chosenTech = sel ? sel.value.trim() : '';
+
+        var now = new Date();
+        var yyyy = now.getFullYear();
+        var mm = now.getMonth() + 1;
+        var dd = now.getDate();
+        var strToday = yyyy + '-' + (mm < 10 ? '0' + mm : mm) + '-' + (dd < 10 ? '0' + dd : dd);
+
+        var lblTgl = document.getElementById('labelTglHariIniAdmin');
+        if (lblTgl) lblTgl.innerText = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+
+        var matched = (services || []).filter(function(s) {
+            var isStatusMatch = (s.status_servis === 'Diambil') ||
+                                (s.status_pembayaran === 'LUNAS' && (s.status_servis === 'Selesai' || s.status_servis === 'Instan'));
+            if (!isStatusMatch) return false;
+            var sDate = (s.tanggal_selesai || '').slice(0, 10);
+            var uDate = (s.updated_at || '').slice(0, 10);
+            var mDate = (s.tanggal_masuk || '').slice(0, 10);
+            var isToday = (sDate === strToday) || (uDate === strToday) || (mDate === strToday && s.status_servis === 'Diambil');
+            if (!isToday) return false;
+            if (chosenTech) {
+                var tName = (s.teknisi_nama || '').trim().toLowerCase();
+                if (tName !== chosenTech.toLowerCase()) return false;
+            }
+            return true;
+        });
+
+        var totalUnit = 0, totalOmset = 0, totalSpp = 0, totalNetJasa = 0, totalBagiHasil = 0;
+        matched.forEach(function(s) {
+            totalUnit++;
+            var fin = (s.biaya_akhir !== undefined && s.biaya_akhir !== null && s.biaya_akhir > 0) ? Number(s.biaya_akhir) : Number(s.estimasi_biaya || 0);
+            var spp = Number(s.sparepart_biaya || 0);
+            var net = Math.max(0, fin - spp);
+            var tName = (s.teknisi_nama || '').trim();
+            var pct = getTechCommissionPercent(tName);
+            var bagi = Math.round(net * (pct / 100));
+            totalOmset += fin;
+            totalSpp += spp;
+            totalNetJasa += net;
+            totalBagiHasil += bagi;
+        });
+
+        var totalHakToko = Math.max(0, totalNetJasa - totalBagiHasil);
+
+        var badgePct = document.getElementById('badgePersenJasaAdminReview');
+        if (badgePct) {
+            badgePct.innerText = chosenTech ? (chosenTech + ' (' + getTechCommissionPercent(chosenTech) + '%)') : 'Semua Teknisi';
+        }
+
+        var elUnit    = document.getElementById('valAdminTodayUnit');
+        var elOmset   = document.getElementById('valAdminTodayOmset');
+        var elSpp     = document.getElementById('valAdminTodaySpp');
+        var elBagi    = document.getElementById('valAdminTodayBagiHasil');
+        var elToko    = document.getElementById('valAdminTodayHakToko');
+        var elRumus   = document.getElementById('valAdminTodayRumusDetail');
+
+        if (elUnit)  elUnit.innerText  = totalUnit + ' Unit';
+        if (elOmset) elOmset.innerText = 'Rp ' + totalOmset.toLocaleString('id-ID');
+        if (elSpp)   elSpp.innerText   = 'Rp ' + totalSpp.toLocaleString('id-ID');
+        if (elBagi)  elBagi.innerText  = 'Rp ' + totalBagiHasil.toLocaleString('id-ID');
+        if (elToko)  elToko.innerText  = 'Rp ' + totalHakToko.toLocaleString('id-ID');
+
+        if (elRumus) {
+            if (chosenTech) {
+                var techPct = getTechCommissionPercent(chosenTech);
+                elRumus.innerText = 'Rumus: (Omset Rp ' + totalOmset.toLocaleString('id-ID') +
+                    ' − SPP Rp ' + totalSpp.toLocaleString('id-ID') +
+                    ') × ' + techPct + '% = Rp ' + totalBagiHasil.toLocaleString('id-ID');
+            } else {
+                elRumus.innerText = 'Akumulasi total bagi hasil dari ' + totalUnit + ' tiket diambil hari ini';
+            }
+        }
+    }
+
+    function filterServiceTableToTodayPicked() {
+        var sel = document.getElementById('selectTechReviewAdmin');
+        var chosenTech = sel ? sel.value.trim() : '';
+        // Pindah dulu ke view servis, lalu filter
+        if (typeof switchMainDashboard === 'function') switchMainDashboard('servis');
+        setTimeout(function() {
+            if (typeof switchServiceFilter === 'function') switchServiceFilter('Diambil');
+            var selTech = document.getElementById('serviceTechFilter');
+            if (selTech) selTech.value = chosenTech;
+            var selDate = document.getElementById('serviceDateFilter');
+            if (selDate) selDate.value = 'today';
+            if (typeof renderServiceTable === 'function') renderServiceTable();
+            showToast('Menampilkan tiket servis Diambil / Lunas hari ini' + (chosenTech ? ' (' + chosenTech + ')' : '') + '.', 'info');
+            var srvCard = document.getElementById('serviceListCard');
+            if (srvCard) srvCard.scrollIntoView({ behavior: 'smooth' });
+        }, 200);
+    }
+
     function applyRolePermissions() {
         var badge = document.getElementById('roleBadge');
         var resetBtn = document.getElementById('resetBtn');
@@ -10424,6 +10676,16 @@
         var cardBagiHasil = document.getElementById('cardBagiHasilTeknisi');
         if (cardBagiHasil) {
             cardBagiHasil.style.display = isTeknisi ? 'block' : 'none';
+        }
+
+        // Tampilkan Card Hasil Servis Hari Ini: KHUSUS Role Admin (Kasir Toko)
+        var cardAdminToday = document.getElementById('cardHasilServisHariIniAdmin');
+        if (cardAdminToday) {
+            cardAdminToday.style.display = (isAdmin && !isSuperadmin) ? 'block' : 'none';
+        }
+        if (isAdmin && !isSuperadmin) {
+            updateAdminTechReviewDropdown();
+            renderHasilServisHariIniAdmin();
         }
         if (isTeknisi) {
             // Segarkan data akun teknisi dari server agar persen_jasa selalu sinkron
