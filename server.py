@@ -102,6 +102,29 @@ def init_db():
         )
     ''')
 
+    # Tabel transaksi jual/beli HP
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS phone_trades (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            kode TEXT UNIQUE NOT NULL,
+            tipe TEXT NOT NULL,
+            tanggal TEXT NOT NULL,
+            nama_pelanggan TEXT NOT NULL,
+            no_hp TEXT DEFAULT '',
+            merk_model TEXT NOT NULL,
+            imei_sn TEXT DEFAULT '',
+            kondisi TEXT DEFAULT '',
+            harga_jual REAL DEFAULT 0,
+            modal_beli REAL DEFAULT 0,
+            metode_pembayaran TEXT DEFAULT 'Tunai',
+            garansi TEXT DEFAULT '7 Hari',
+            catatan TEXT DEFAULT '',
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+    conn.commit()
+
     # Tabel tiket & antrean servis
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS services (
@@ -171,6 +194,13 @@ def init_db():
             conn.commit()
         except Exception:
             pass
+    if "teknisi_nama_2" not in s_cols_check:
+        try:
+            cursor.execute("ALTER TABLE services ADD COLUMN teknisi_nama_2 TEXT DEFAULT ''")
+            conn.commit()
+            print("[INFO] Kolom 'teknisi_nama_2' berhasil ditambahkan ke tabel services.")
+        except Exception as e:
+            print(f"[WARNING] Gagal migrasi teknisi_nama_2: {e}")
 
     # Migrasi kolom catatan jika tabel sudah ada dari versi sebelumnya
     cursor.execute("PRAGMA table_info(transactions)")
@@ -236,6 +266,13 @@ def init_db():
         except Exception as e:
             print(f"[WARNING] Gagal migrasi updated_at pada services: {e}")
 
+    # Default setting pembagian komisi teknisi pendamping
+    try:
+        cursor.execute("INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)", ('shareTeknisiPendamping', '50'))
+        conn.commit()
+    except Exception:
+        pass
+
     # Migrasi kolom garansi pada services
     if "garansi" not in s_cols:
         try:
@@ -263,6 +300,44 @@ def init_db():
             print("[INFO] Kolom 'passcode' berhasil ditambahkan ke tabel services.")
         except Exception as e:
             print(f"[WARNING] Gagal migrasi passcode: {e}")
+
+    # Migrasi kolom tanggal_diambil pada services (memisahkan tanggal selesai servis vs tanggal pengambilan unit)
+    if "tanggal_diambil" not in s_cols:
+        try:
+            cursor.execute("ALTER TABLE services ADD COLUMN tanggal_diambil TEXT DEFAULT ''")
+            conn.commit()
+            print("[INFO] Kolom 'tanggal_diambil' berhasil ditambahkan ke tabel services.")
+        except Exception as e:
+            print(f"[WARNING] Gagal migrasi tanggal_diambil: {e}")
+
+    # Migrasi kolom tanggal_dikerjakan pada services (mencatat kapan teknisi mulai mengerjakan unit)
+    if "tanggal_dikerjakan" not in s_cols:
+        try:
+            cursor.execute("ALTER TABLE services ADD COLUMN tanggal_dikerjakan TEXT DEFAULT ''")
+            conn.commit()
+            print("[INFO] Kolom 'tanggal_dikerjakan' berhasil ditambahkan ke tabel services.")
+        except Exception as e:
+            print(f"[WARNING] Gagal migrasi tanggal_dikerjakan: {e}")
+
+    # Backfill aman untuk tiket lama berstatus Diambil yang belum punya tanggal_diambil
+    try:
+        cursor.execute('''
+            UPDATE services
+            SET tanggal_diambil = COALESCE(
+                NULLIF((SELECT t.tanggal FROM transactions t WHERE t.service_id = services.id ORDER BY t.id DESC LIMIT 1), ''),
+                NULLIF(tanggal_selesai, ''),
+                tanggal_masuk
+            )
+            WHERE status_servis = 'Diambil' AND (tanggal_diambil IS NULL OR TRIM(tanggal_diambil) = '')
+        ''')
+        cursor.execute('''
+            UPDATE services
+            SET tanggal_dikerjakan = COALESCE(NULLIF(substr(updated_at, 1, 10), ''), tanggal_masuk)
+            WHERE status_servis = 'Sedang Dikerjakan' AND (tanggal_dikerjakan IS NULL OR TRIM(tanggal_dikerjakan) = '')
+        ''')
+        conn.commit()
+    except Exception as e:
+        print(f"[WARNING] Gagal backfill tanggal status: {e}")
 
     # Migrasi kolom updated_at & created_at pada transactions
     cursor.execute("PRAGMA table_info(transactions)")
@@ -741,9 +816,9 @@ def execute_smart_merge(remote_data):
                     jenis_perangkat, merk_model, keluhan, catatan_teknisi,
                     menu_servis, status_servis, estimasi_biaya, biaya_akhir,
                     status_pembayaran, sparepart_nama, sparepart_biaya,
-                    metode_pembayaran, teknisi_nama, mitra_nama, created_by,
-                    tanggal_masuk, tanggal_selesai, garansi, imei_sn, passcode, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    metode_pembayaran, teknisi_nama, teknisi_nama_2, mitra_nama, created_by,
+                    tanggal_masuk, tanggal_dikerjakan, tanggal_selesai, tanggal_diambil, garansi, imei_sn, passcode, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ''', (
                 kode_servis, cust_id, rs.get("nama_pelanggan", ""), rs.get("no_hp", ""),
                 rs.get("jenis_perangkat", ""), rs.get("merk_model", ""), rs.get("keluhan", ""),
@@ -751,8 +826,8 @@ def execute_smart_merge(remote_data):
                 float(rs.get("estimasi_biaya") or 0), float(rs.get("biaya_akhir") or 0),
                 rs.get("status_pembayaran", "Belum Bayar"), rs.get("sparepart_nama", ""),
                 float(rs.get("sparepart_biaya") or 0), rs.get("metode_pembayaran", "Tunai"),
-                rs.get("teknisi_nama", ""), rs.get("mitra_nama", ""), rs.get("created_by", ""),
-                rs.get("tanggal_masuk", ""), rs.get("tanggal_selesai", ""),
+                rs.get("teknisi_nama", ""), rs.get("teknisi_nama_2", ""), rs.get("mitra_nama", ""), rs.get("created_by", ""),
+                rs.get("tanggal_masuk", ""), rs.get("tanggal_dikerjakan", ""), rs.get("tanggal_selesai", ""), rs.get("tanggal_diambil", ""),
                 rs.get("garansi", "7 Hari") or "7 Hari",
                 rs.get("imei_sn", ""),
                 rs.get("passcode", ""),
@@ -766,6 +841,9 @@ def execute_smart_merge(remote_data):
             l_status_val = status_order.get(ls["status_servis"], 0)
 
             if r_updated > l_updated or (r_updated == l_updated and r_status_val > l_status_val):
+                r_status_str = str(rs.get("status_servis") or "Baru")
+                r_dikerjakan_str = str(rs.get("tanggal_dikerjakan") or "")
+                r_diambil_str = str(rs.get("tanggal_diambil") or "")
                 cursor.execute('''
                     UPDATE services SET
                         customer_id = COALESCE(?, customer_id),
@@ -784,10 +862,13 @@ def execute_smart_merge(remote_data):
                         sparepart_biaya = ?,
                         metode_pembayaran = ?,
                         teknisi_nama = CASE WHEN ? != '' THEN ? ELSE teknisi_nama END,
+                        teknisi_nama_2 = CASE WHEN ? != '' THEN ? ELSE COALESCE(teknisi_nama_2,'') END,
                         mitra_nama = CASE WHEN ? != '' THEN ? ELSE mitra_nama END,
                         created_by = CASE WHEN ? != '' THEN ? ELSE created_by END,
                         tanggal_masuk = ?,
-                        tanggal_selesai = ?,
+                        tanggal_dikerjakan = CASE WHEN ? != '' THEN ? ELSE COALESCE(tanggal_dikerjakan, '') END,
+                        tanggal_selesai = CASE WHEN ? != '' THEN ? ELSE tanggal_selesai END,
+                        tanggal_diambil = CASE WHEN ? != '' THEN ? WHEN ? = 'Diambil' THEN COALESCE(tanggal_diambil, '') ELSE '' END,
                         garansi = COALESCE(NULLIF(?, ''), garansi),
                         imei_sn = ?,
                         passcode = ?,
@@ -796,14 +877,17 @@ def execute_smart_merge(remote_data):
                 ''', (
                     cust_id, rs.get("nama_pelanggan", ""), rs.get("no_hp", ""),
                     rs.get("jenis_perangkat", ""), rs.get("merk_model", ""), rs.get("keluhan", ""),
-                    rs.get("catatan_teknisi", ""), rs.get("menu_servis", ""), rs.get("status_servis", "Baru"),
+                    rs.get("catatan_teknisi", ""), rs.get("menu_servis", ""), r_status_str,
                     float(rs.get("estimasi_biaya") or 0), float(rs.get("biaya_akhir") or 0),
                     rs.get("status_pembayaran", "Belum Bayar"), rs.get("sparepart_nama", ""),
                     float(rs.get("sparepart_biaya") or 0), rs.get("metode_pembayaran", "Tunai"),
                     rs.get("teknisi_nama", ""), rs.get("teknisi_nama", ""),
+                    rs.get("teknisi_nama_2", ""), rs.get("teknisi_nama_2", ""),
                     rs.get("mitra_nama", ""), rs.get("mitra_nama", ""),
                     rs.get("created_by", ""), rs.get("created_by", ""),
-                    rs.get("tanggal_masuk", ""), rs.get("tanggal_selesai", ""),
+                    rs.get("tanggal_masuk", ""), r_dikerjakan_str, r_dikerjakan_str,
+                    rs.get("tanggal_selesai", ""), rs.get("tanggal_selesai", ""),
+                    r_diambil_str, r_diambil_str, r_status_str,
                     rs.get("garansi", "7 Hari") or "7 Hari",
                     rs.get("imei_sn", ""),
                     rs.get("passcode", ""),
@@ -1493,6 +1577,24 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
                 self.wfile.write(json.dumps({"success": False, "message": str(e)}).encode('utf-8'))
 
 
+        elif path == "/api/phone":
+            try:
+                conn = sqlite3.connect(DB_FILE)
+                conn.row_factory = sqlite3.Row
+                cursor = conn.cursor()
+                cursor.execute("SELECT * FROM phone_trades ORDER BY id DESC")
+                rows = cursor.fetchall()
+                conn.close()
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.end_headers()
+                self.wfile.write(json.dumps({"success": True, "phone_trades": [dict(r) for r in rows]}).encode('utf-8'))
+            except Exception as e:
+                self.send_response(500)
+                self.send_header('Content-Type', 'application/json')
+                self.end_headers()
+                self.wfile.write(json.dumps({"success": False, "message": str(e)}).encode('utf-8'))
+
         elif path == "/api/users":
             try:
                 status_filter = query.get("status", [None])[0]
@@ -1699,7 +1801,7 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
                 cursor.execute("""
                     SELECT id, kode_servis, nama_pelanggan, no_hp, jenis_perangkat, merk_model, 
                            keluhan, catatan_teknisi, menu_servis, status_servis, estimasi_biaya, 
-                           biaya_akhir, status_pembayaran, tanggal_masuk, tanggal_selesai, teknisi_nama, garansi
+                           biaya_akhir, status_pembayaran, tanggal_masuk, tanggal_dikerjakan, tanggal_selesai, tanggal_diambil, teknisi_nama, teknisi_nama_2, garansi
                     FROM services 
                     WHERE LOWER(TRIM(kode_servis)) = LOWER(?)
                     ORDER BY id DESC LIMIT 1
@@ -1711,7 +1813,7 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
                     cursor.execute("""
                         SELECT id, kode_servis, nama_pelanggan, no_hp, jenis_perangkat, merk_model, 
                                keluhan, catatan_teknisi, menu_servis, status_servis, estimasi_biaya, 
-                               biaya_akhir, status_pembayaran, tanggal_masuk, tanggal_selesai, teknisi_nama, garansi
+                               biaya_akhir, status_pembayaran, tanggal_masuk, tanggal_dikerjakan, tanggal_selesai, tanggal_diambil, teknisi_nama, teknisi_nama_2, garansi
                         FROM services 
                         WHERE kode_servis LIKE ?
                         ORDER BY id DESC LIMIT 1
@@ -1765,9 +1867,12 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
                     "biaya_akhir": float(srv["biaya_akhir"] or 0),
                     "status_pembayaran": srv["status_pembayaran"] or "Belum Bayar",
                     "tanggal_masuk": srv["tanggal_masuk"] or "",
+                    "tanggal_dikerjakan": (srv["tanggal_dikerjakan"] if "tanggal_dikerjakan" in srv.keys() else "") or "",
                     "tanggal_selesai": srv["tanggal_selesai"] or "",
+                    "tanggal_diambil": (srv["tanggal_diambil"] if "tanggal_diambil" in srv.keys() else "") or "",
                     "garansi": srv["garansi"] if "garansi" in srv.keys() and srv["garansi"] else "7 Hari",
-                    "teknisi_nama": srv["teknisi_nama"] or ""
+                    "teknisi_nama": srv["teknisi_nama"] or "",
+                    "teknisi_nama_2": (srv["teknisi_nama_2"] if "teknisi_nama_2" in srv.keys() else "") or ""
                 }
 
                 self.send_response(200)
@@ -1893,6 +1998,83 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(json.dumps(result).encode('utf-8'))
             except Exception as e:
+                self.send_response(500)
+                self.send_header('Content-Type', 'application/json')
+                self.end_headers()
+                self.wfile.write(json.dumps({"success": False, "message": str(e)}).encode('utf-8'))
+            return
+
+        elif path == "/api/phone":
+            content_length = int(self.headers.get('Content-Length', 0))
+            post_data = self.rfile.read(content_length)
+            data = json.loads(post_data.decode('utf-8'))
+            conn = sqlite3.connect(DB_FILE)
+            conn.row_factory = sqlite3.Row
+            cursor = conn.cursor()
+            today_str = datetime.date.today().strftime('%Y-%m-%d')
+            now_str = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+            try:
+                tipe = str(data.get('tipe', 'jual')).strip().lower()
+                nama = str(data.get('nama_pelanggan', '')).strip()
+                no_hp = str(data.get('no_hp', '')).strip()
+                merk = str(data.get('merk_model', '')).strip()
+                imei = str(data.get('imei_sn', '')).strip()
+                kondisi = str(data.get('kondisi', '')).strip()
+                harga_jual = float(data.get('harga_jual', 0) or 0)
+                modal_beli = float(data.get('modal_beli', 0) or 0)
+                metode = str(data.get('metode_pembayaran', 'Tunai')).strip()
+                garansi = str(data.get('garansi', '7 Hari')).strip() or '7 Hari'
+                catatan = str(data.get('catatan', '')).strip()
+
+                if not nama:
+                    raise Exception("Nama pelanggan wajib diisi.")
+                if not merk:
+                    raise Exception("Merk/model HP wajib diisi.")
+                if tipe not in ('jual', 'beli'):
+                    tipe = 'jual'
+
+                import random
+                kode = 'HP' + today_str.replace('-', '') + str(random.randint(0, 99)).zfill(2)
+                while cursor.execute("SELECT id FROM phone_trades WHERE kode = ?", (kode,)).fetchone():
+                    kode = 'HP' + today_str.replace('-', '') + str(random.randint(0, 99)).zfill(2)
+
+                if tipe == 'jual':
+                    omset = harga_jual
+                    spp = modal_beli
+                    hasil = omset - spp
+                    desc = f"Jual HP {kode} - {merk} - {nama}"
+                else:
+                    omset = 0
+                    spp = modal_beli
+                    hasil = -spp
+                    desc = f"Beli HP {kode} - {merk} - {nama}"
+
+                cursor.execute('''
+                    INSERT INTO phone_trades (kode, tipe, tanggal, nama_pelanggan, no_hp, merk_model, imei_sn, kondisi, harga_jual, modal_beli, metode_pembayaran, garansi, catatan, created_at, updated_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ''', (kode, tipe, today_str, nama, no_hp, merk, imei, kondisi, harga_jual, modal_beli, metode, garansi, catatan, now_str, now_str))
+                trade_id = cursor.lastrowid
+
+                cursor.execute('''
+                    INSERT INTO transactions (tanggal, omset, spp, opp, jasa, hasil, catatan, service_id, created_at, updated_at)
+                    VALUES (?, ?, ?, 0, 0, ?, ?, NULL, ?, ?)
+                ''', (today_str, omset, spp, hasil, desc, now_str, now_str))
+
+                conn.commit()
+                trade = {
+                    "id": trade_id, "kode": kode, "tipe": tipe, "tanggal": today_str,
+                    "nama_pelanggan": nama, "no_hp": no_hp, "merk_model": merk, "imei_sn": imei,
+                    "kondisi": kondisi, "harga_jual": harga_jual, "modal_beli": modal_beli,
+                    "metode_pembayaran": metode, "garansi": garansi, "catatan": catatan,
+                    "created_at": now_str, "updated_at": now_str
+                }
+                conn.close()
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.end_headers()
+                self.wfile.write(json.dumps({"success": True, "trade": trade, "message": "Transaksi HP tersimpan."}).encode('utf-8'))
+            except Exception as e:
+                conn.close()
                 self.send_response(500)
                 self.send_header('Content-Type', 'application/json')
                 self.end_headers()
@@ -2368,10 +2550,13 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
                 sparepart_biaya = float(data.get('sparepart_biaya', 0) or 0)
                 metode_pembayaran = str(data.get('metode_pembayaran', 'Tunai')).strip()
                 teknisi_nama = str(data.get('teknisi_nama', '')).strip()
+                teknisi_nama_2 = str(data.get('teknisi_nama_2', '')).strip()
                 mitra_nama = str(data.get('mitra_nama', '')).strip()
                 created_by = str(data.get('created_by', '')).strip()
                 tanggal_masuk = str(data.get('tanggal_masuk', datetime.date.today().strftime('%Y-%m-%d'))).strip()
+                tanggal_dikerjakan = str(data.get('tanggal_dikerjakan', '')).strip()
                 tanggal_selesai = str(data.get('tanggal_selesai', '')).strip()
+                tanggal_diambil = str(data.get('tanggal_diambil', '')).strip()
                 garansi = str(data.get('garansi', '7 Hari')).strip() or '7 Hari'
                 imei_sn = str(data.get('imei_sn', '')).strip()
                 passcode = str(data.get('passcode', '')).strip()
@@ -2391,7 +2576,13 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
                 # Simpan otomatis data pelanggan ke tabel customers
                 cust_id = auto_save_customer(cursor, nama_pelanggan, no_hp)
 
+                today_str = datetime.date.today().strftime('%Y-%m-%d')
                 now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                if status_servis == 'Diambil' and not tanggal_diambil:
+                    tanggal_diambil_fallback = today_str
+                else:
+                    tanggal_diambil_fallback = ''
+
                 if srv_id:
                     cursor.execute('''
                         UPDATE services SET
@@ -2411,9 +2602,17 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
                             sparepart_biaya = ?,
                             metode_pembayaran = ?,
                             teknisi_nama = CASE WHEN ? != '' THEN ? ELSE teknisi_nama END,
+                            teknisi_nama_2 = ?,
                             mitra_nama = CASE WHEN ? != '' THEN ? ELSE mitra_nama END,
                             tanggal_masuk = ?,
-                            tanggal_selesai = ?,
+                            tanggal_dikerjakan = CASE WHEN ? != '' THEN ? ELSE COALESCE(tanggal_dikerjakan, '') END,
+                            tanggal_selesai = CASE WHEN ? != '' THEN ? ELSE tanggal_selesai END,
+                            tanggal_diambil = CASE
+                                WHEN ? != '' THEN ?
+                                WHEN ? = 'Diambil' AND COALESCE(tanggal_diambil, '') = '' THEN ?
+                                WHEN ? != 'Diambil' THEN ''
+                                ELSE tanggal_diambil
+                            END,
                             garansi = ?,
                             imei_sn = ?,
                             passcode = ?,
@@ -2424,29 +2623,35 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
                         keluhan, catatan_teknisi, menu_servis, status_servis,
                         estimasi_biaya, biaya_akhir, status_pembayaran,
                         sparepart_nama, sparepart_biaya, metode_pembayaran,
-                        teknisi_nama, teknisi_nama, mitra_nama, mitra_nama,
-                        tanggal_masuk, tanggal_selesai, garansi, imei_sn, passcode, now_str, srv_id
+                        teknisi_nama, teknisi_nama, teknisi_nama_2, mitra_nama, mitra_nama,
+                        tanggal_masuk, tanggal_dikerjakan, tanggal_dikerjakan,
+                        tanggal_selesai, tanggal_selesai,
+                        tanggal_diambil, tanggal_diambil, status_servis, today_str, status_servis,
+                        garansi, imei_sn, passcode, now_str, srv_id
                     ))
                     saved_id = srv_id
                     msg = "Data servis berhasil diperbarui."
                 else:
                     kode_servis = generate_service_code(cursor)
+                    init_diambil = tanggal_diambil or tanggal_diambil_fallback
+                    init_dikerjakan = tanggal_dikerjakan or (today_str if status_servis == 'Sedang Dikerjakan' else '')
+                    init_selesai = tanggal_selesai or (today_str if status_servis in ('Instan', 'Selesai', 'Diambil') else '')
                     cursor.execute('''
                         INSERT INTO services (
                             kode_servis, customer_id, nama_pelanggan, no_hp,
                             jenis_perangkat, merk_model, keluhan, catatan_teknisi,
                             menu_servis, status_servis, estimasi_biaya, biaya_akhir,
                             status_pembayaran, sparepart_nama, sparepart_biaya,
-                            metode_pembayaran, teknisi_nama, mitra_nama, created_by,
-                            tanggal_masuk, tanggal_selesai, garansi, imei_sn, passcode, created_at, updated_at
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            metode_pembayaran, teknisi_nama, teknisi_nama_2, mitra_nama, created_by,
+                            tanggal_masuk, tanggal_dikerjakan, tanggal_selesai, tanggal_diambil, garansi, imei_sn, passcode, created_at, updated_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ''', (
                         kode_servis, cust_id, nama_pelanggan, no_hp,
                         jenis_perangkat, merk_model, keluhan, catatan_teknisi,
                         menu_servis, status_servis, estimasi_biaya, biaya_akhir,
                         status_pembayaran, sparepart_nama, sparepart_biaya,
-                        metode_pembayaran, teknisi_nama, mitra_nama, created_by,
-                        tanggal_masuk, tanggal_selesai, garansi, imei_sn, passcode, now_str, now_str
+                        metode_pembayaran, teknisi_nama, teknisi_nama_2, mitra_nama, created_by,
+                        tanggal_masuk, init_dikerjakan, init_selesai, init_diambil, garansi, imei_sn, passcode, now_str, now_str
                     ))
                     saved_id = cursor.lastrowid
                     msg = f"Tiket servis baru #{kode_servis} berhasil disimpan."
@@ -2516,9 +2721,29 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
                 updates = ["status_servis = ?"]
                 params = [new_status]
 
-                if new_status in ('Instan', 'Selesai', 'Diambil'):
+                if new_status == 'Sedang Dikerjakan':
+                    updates.append("tanggal_dikerjakan = CASE WHEN COALESCE(tanggal_dikerjakan, '') = '' THEN ? ELSE tanggal_dikerjakan END")
+                    params.append(today_str)
+                    updates.append("tanggal_diambil = ''")
+                elif new_status in ('Baru', 'Batal', 'Claim Garansi'):
+                    updates.append("tanggal_dikerjakan = ''")
+                    updates.append("tanggal_selesai = ''")
+                    updates.append("tanggal_diambil = ''")
+                elif new_status in ('Instan', 'Selesai'):
                     updates.append("tanggal_selesai = CASE WHEN tanggal_selesai = '' OR tanggal_selesai IS NULL THEN ? ELSE tanggal_selesai END")
                     params.append(today_str)
+                    updates.append("tanggal_diambil = ''")
+                elif new_status == 'Diambil':
+                    updates.append("tanggal_selesai = CASE WHEN tanggal_selesai = '' OR tanggal_selesai IS NULL THEN ? ELSE tanggal_selesai END")
+                    params.append(today_str)
+                    prev_status = str(srv_row['status_servis'] or '').strip()
+                    prev_diambil = str(srv_row['tanggal_diambil'] or '').strip() if 'tanggal_diambil' in srv_row.keys() else ''
+                    if prev_status != 'Diambil' or not prev_diambil:
+                        updates.append("tanggal_diambil = ?")
+                        params.append(today_str)
+                else:
+                    # Misal 'Konfirmasi': pertahankan tanggal aksi sebelumnya, hanya kosongkan tanggal_diambil jika status bukan Diambil
+                    updates.append("tanggal_diambil = ''")
                 if biaya_akhir is not None:
                     updates.append("biaya_akhir = ?")
                     params.append(float(biaya_akhir or 0))
@@ -2540,6 +2765,9 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
                 if data.get('teknisi_nama') is not None:
                     updates.append("teknisi_nama = ?")
                     params.append(str(data.get('teknisi_nama', '')).strip())
+                if data.get('teknisi_nama_2') is not None:
+                    updates.append("teknisi_nama_2 = ?")
+                    params.append(str(data.get('teknisi_nama_2', '')).strip())
                 if data.get('garansi') is not None:
                     updates.append("garansi = ?")
                     params.append(str(data.get('garansi', '7 Hari')).strip() or '7 Hari')
@@ -2561,15 +2789,61 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
                 s_biaya_akhir = float(updated_srv["biaya_akhir"] or updated_srv["estimasi_biaya"] or 0)
                 s_status_bayar = str(updated_srv["status_pembayaran"] or "Belum Bayar").strip()
 
-                # Persentase jasa dari settings (default 20%)
-                cursor.execute("SELECT value FROM settings WHERE key = 'inputPersenJasa'")
-                persen_row = cursor.fetchone()
-                persen_jasa = 20.0
-                if persen_row and persen_row[0]:
+                # Persentase jasa & bagi hasil aktual berdasarkan teknisi tiket dari database users
+                cursor.execute("SELECT value FROM settings WHERE key = 'persen_jasa_default'")
+                def_row = cursor.fetchone()
+                default_persen_jasa = 20.0
+                if def_row and def_row[0]:
                     try:
-                        persen_jasa = float(persen_row[0])
+                        default_persen_jasa = float(def_row[0])
                     except Exception:
-                        persen_jasa = 20.0
+                        default_persen_jasa = 20.0
+
+                def _lookup_tech_pct(tech_name):
+                    norm_t = (tech_name or '').strip().lower()
+                    if not norm_t or norm_t in ('-', 'null', 'tanpa teknisi', '⚠️ tanpa teknisi', 'toko / tanpa teknisi'):
+                        return None
+                    cursor.execute(
+                        "SELECT COALESCE(persen_jasa, ?) as pct FROM users WHERE LOWER(TRIM(fullname)) = ? OR LOWER(TRIM(username)) = ? ORDER BY CASE WHEN status = 'active' THEN 0 ELSE 1 END, id DESC LIMIT 1",
+                        (default_persen_jasa, norm_t, norm_t)
+                    )
+                    urow = cursor.fetchone()
+                    if urow and urow[0] is not None:
+                        try:
+                            return float(urow[0])
+                        except Exception:
+                            return default_persen_jasa
+                    return default_persen_jasa
+
+                def _calc_jasa_for_service(srv_obj, base_jasa_amount):
+                    if base_jasa_amount <= 0:
+                        return 0
+                    t1 = str(srv_obj['teknisi_nama'] or '').strip()
+                    t2 = str(srv_obj['teknisi_nama_2'] or '').strip() if 'teknisi_nama_2' in srv_obj.keys() else ''
+                    pct1 = _lookup_tech_pct(t1)
+                    pct2 = _lookup_tech_pct(t2)
+                    tech_pairs = []
+                    if pct1 is not None:
+                        tech_pairs.append((t1.lower(), pct1))
+                    if pct2 is not None and t2.lower() not in [tp[0] for tp in tech_pairs]:
+                        tech_pairs.append((t2.lower(), pct2))
+                    if not tech_pairs:
+                        return 0
+                    if len(tech_pairs) == 1:
+                        return round(base_jasa_amount * (tech_pairs[0][1] / 100.0))
+                    cursor.execute("SELECT value FROM settings WHERE key = 'shareTeknisiPendamping'")
+                    sh_row = cursor.fetchone()
+                    share_pend_pct = 50.0
+                    if sh_row and sh_row[0] is not None:
+                        try:
+                            share_pend_pct = max(0.0, min(100.0, float(sh_row[0])))
+                        except Exception:
+                            share_pend_pct = 50.0
+                    share2 = share_pend_pct / 100.0
+                    share1 = 1.0 - share2
+                    return round(base_jasa_amount * share1 * (tech_pairs[0][1] / 100.0)) + round(base_jasa_amount * share2 * (tech_pairs[1][1] / 100.0))
+
+                was_already_picked_lunas = (str(srv_row['status_servis'] or '') == 'Diambil' and str(srv_row['status_pembayaran'] or '') == 'LUNAS')
 
                 # Sinkronisasi ke tabel transactions (Pembukuan Toko) untuk Instan, Selesai, dan Diambil
                 if new_status in ('Instan', 'Selesai', 'Diambil'):
@@ -2577,7 +2851,7 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
                         omset_val = s_biaya_akhir
                         spp_val = s_spp_biaya
                         base_jasa = max(0.0, omset_val - spp_val)
-                        jasa_val = round(base_jasa * (persen_jasa / 100.0))
+                        jasa_val = _calc_jasa_for_service(updated_srv, base_jasa)
                         hasil_val = round(omset_val - spp_val - jasa_val)
                         if new_status == 'Instan':
                             desc = f"Servis Instan Lunas #{kode_servis} - {nama_pelanggan}"
@@ -2588,9 +2862,10 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
                         if s_spp_nama:
                             desc += f" ({s_spp_nama})"
 
-                        cursor.execute("SELECT id FROM transactions WHERE service_id = ?", (srv_id,))
+                        cursor.execute("SELECT id, tanggal FROM transactions WHERE service_id = ?", (srv_id,))
                         trans_row = cursor.fetchone()
                         if trans_row:
+                            tx_tanggal = trans_row["tanggal"] if (was_already_picked_lunas and trans_row["tanggal"]) else today_str
                             cursor.execute('''
                                 UPDATE transactions SET
                                     tanggal = ?,
@@ -2601,7 +2876,7 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
                                     catatan = ?,
                                     updated_at = ?
                                 WHERE service_id = ?
-                            ''', (today_str, omset_val, spp_val, jasa_val, hasil_val, desc, now_str, srv_id))
+                            ''', (tx_tanggal, omset_val, spp_val, jasa_val, hasil_val, desc, now_str, srv_id))
                         else:
                             cursor.execute('''
                                 INSERT INTO transactions (tanggal, omset, spp, opp, jasa, hasil, catatan, service_id, created_at, updated_at)
@@ -2614,10 +2889,11 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
                         if s_spp_nama:
                             desc += f" ({s_spp_nama})"
 
-                        cursor.execute("SELECT id FROM transactions WHERE service_id = ?", (srv_id,))
+                        cursor.execute("SELECT id, tanggal FROM transactions WHERE service_id = ?", (srv_id,))
                         trans_row = cursor.fetchone()
                         if s_spp_biaya > 0:
                             if trans_row:
+                                tx_tanggal = trans_row["tanggal"] if (str(srv_row['status_servis'] or '') == 'Diambil' and trans_row["tanggal"]) else today_str
                                 cursor.execute('''
                                     UPDATE transactions SET
                                         tanggal = ?,
@@ -2628,7 +2904,7 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
                                         catatan = ?,
                                         updated_at = ?
                                     WHERE service_id = ?
-                                ''', (today_str, s_spp_biaya, s_spp_biaya, desc, now_str, srv_id))
+                                ''', (tx_tanggal, s_spp_biaya, s_spp_biaya, desc, now_str, srv_id))
                             else:
                                 cursor.execute('''
                                     INSERT INTO transactions (tanggal, omset, spp, opp, jasa, hasil, catatan, service_id, created_at, updated_at)

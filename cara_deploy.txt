@@ -1,0 +1,35 @@
+  Untuk deploy manual dari PC ke server Ubuntu (192.168.1.8), Bos bisa memilih salah satu cara berikut:
+  ──────
+  ### Cara 1: Menggunakan File .bat (Paling Praktis / Tinggal Klik)
+
+  1. Buka File Explorer di Windows, masuk ke folder:
+  📂 tools
+  2. Klik 2x (double-click) file:
+  👉 **`deploy_ke_ubuntu.bat`**
+  3. Di jendela menu hitam yang muncul, ketik angka 1 lalu tekan Enter:
+  │ [1] Update Kode dan Fitur Saja (Rekomendasi - Database Server AMAN)
+
+  4. Sistem otomatis mengunggah file kode yang diperbarui (index.html, dll) dan me-restart layanan PM2 di
+  server Ubuntu.
+  ──────
+  ### Cara 2: Lewat Terminal / Command Prompt (CMD / PowerShell)
+
+  Buka terminal di folder E:\KasToko lalu jalankan perintah:
+
+    python tools\deploy_manager.py code
+
+  │ Catatan: Mode code hanya menyinkronkan file program/tampilan, sehingga data transaksi & kasir di server
+  │ Ubuntu (pembukuan.db) dijamin 100% aman dan tidak tertimpa.
+  ──────
+  ### Cara 3: Manual Murni via Perintah SCP & SSH (Tanpa Tool Python)
+
+  Jika ingin menyalin file secara langsung lewat baris perintah:
+
+  1. Upload file kode ke server:
+    scp index.html bablanta@192.168.1.8:/home/bablanta/Kastoko/
+
+  2. Restart server di Ubuntu:
+    ssh bablanta@192.168.1.8 "npx pm2 restart Kastoko"
+
+  ──────
+  Jika Bos ingin saya bantu deploykan langsung dari sini sekarang, cukup ketik: "deploy".

@@ -6,6 +6,32 @@
     <title>Autocash - Pembukuan & Servis Toko</title>
     <link rel="stylesheet" href="style.css?v=0.0.11">
     <style>
+      /* Responsive guardrails for mixed inline/fixed layouts */
+      html, body { max-width: 100%; overflow-x: hidden; }
+      .container, .main-app-wrapper, header, .main-dashboard-nav, .summary-cards, .table-responsive { min-width: 0; max-width: 100%; }
+      .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .modal-overlay { padding: 10px !important; box-sizing: border-box; }
+      .modal-card { max-width: min(96vw, 1100px); width: min(96vw, 1100px); }
+      #loginModal .modal-card { max-width: min(96vw, 440px); width: min(96vw, 440px); }
+      .settings-modal-card { max-width: min(96vw, 980px) !important; width: min(96vw, 980px) !important; }
+      @media (max-width: 900px) {
+        #appContainer.superadmin-mode, #appContainer.admin-mode { flex-direction: column !important; }
+        .superadmin-sidebar { width: 100% !important; min-width: 0 !important; height: auto !important; position: relative !important; }
+        .main-app-wrapper { width: 100% !important; }
+      }
+      @media (max-width: 768px) {
+        header { flex-wrap: wrap; gap: 8px; }
+        .header-actions { width: 100%; flex-wrap: wrap; justify-content: flex-start; }
+        .main-dashboard-nav { flex-wrap: wrap; }
+        .dash-nav-btn { flex: 1 1 180px; }
+        .modal-card { max-width: 96vw !important; width: 96vw !important; }
+      }
+      @media (max-width: 480px) {
+        .summary-cards { grid-template-columns: 1fr 1fr !important; }
+        .dash-nav-btn { flex: 1 1 100%; }
+      }
+    </style>
+    <style>
         /* Force Settings Modal Persegi Panjang & Scrollable Atas-Bawah */
         .settings-modal-card {
             max-width: 820px !important;
@@ -490,7 +516,7 @@
             <div class="settings-modal-header">
                 <div style="display: flex; align-items: center; gap: 8px;">
                     <span style="font-size: 20px;">⚙️</span>
-                    <h2 style="margin: 0; text-align: left; font-size: 18px; color: var(--accent-color);">Pengaturan Aplikasi v0.0.11</h2>
+                    <h2 style="margin: 0; text-align: left; font-size: 18px; color: var(--accent-color);">Pengaturan Aplikasi v0.0.27</h2>
                 </div>
                 <button class="toast-close" style="font-size: 20px; padding: 2px 8px; cursor: pointer;" onclick="closeSettingsModal()" title="Tutup">✕</button>
             </div>
@@ -1002,7 +1028,7 @@
                     🖨️🏷️ Print All
                 </button>
                 <button class="btn" id="btnSendWaReceipt" onclick="sendReceiptViaWhatsApp()" style="flex: 1.2; min-width: 145px; height: 42px; font-weight: bold; font-size: 13px; background: #25D366; color: #ffffff; border: none; box-shadow: 0 2px 8px rgba(37, 211, 102, 0.35); display: inline-flex; align-items: center; justify-content: center; gap: 6px;" title="Salin gambar nota ke clipboard dan buka WhatsApp">
-                    💬 Kirim WA
+                    <span class="wa-icon on-green" aria-hidden="true"></span> Kirim WA
                 </button>
             </div>
         </div>
@@ -1013,7 +1039,7 @@
         <div class="modal-card" style="max-width: 440px; width: 92%; max-height: 90vh; display: flex; flex-direction: column; padding: 20px; border-radius: 14px; text-align: center; box-shadow: 0 14px 40px rgba(0,0,0,0.45);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
                 <h3 style="margin: 0; font-size: 16px; font-weight: bold; color: #107c41; display: flex; align-items: center; gap: 6px;">
-                    <span>💬</span> Pratinjau Gambar E-Nota
+                    <span class="wa-icon" aria-hidden="true"></span> Pratinjau Gambar E-Nota
                 </h3>
                 <button type="button" onclick="closeWaImagePreviewModal()" style="background: none; border: none; font-size: 22px; cursor: pointer; color: var(--text-muted); padding: 0 6px; line-height: 1;">&times;</button>
             </div>
@@ -1139,14 +1165,19 @@
                         <div id="dtlRowImeiSn" style="display: none;"><span style="color: var(--text-muted);">IMEI / SN:</span> <b id="dtlImeiSn">-</b></div>
                         <div id="dtlRowPasscode" style="display: none;"><span style="color: var(--text-muted);">Passcode:</span> <b id="dtlPasscode">-</b></div>
                         <div><span style="color: var(--text-muted);">Layanan:</span> <span id="dtlMenuServis">-</span></div>
-                        <div><span style="color: var(--text-muted);">Tgl Masuk:</span> <span id="dtlTanggalMasuk">-</span></div>
-                        <div><span style="color: var(--text-muted);">Tgl Selesai:</span> <span id="dtlTanggalSelesai">-</span></div>
+                        <div style="margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border-color);">
+                            <div style="font-size: 11px; color: var(--text-muted); font-weight: 600; margin-bottom: 2px;">Riwayat Tanggal Status:</div>
+                            <div><span style="color: var(--text-muted);">• Masuk:</span> <b id="dtlTanggalMasuk">-</b></div>
+                            <div><span style="color: var(--text-muted);">• Dikerjakan:</span> <b id="dtlTanggalDikerjakan">-</b></div>
+                            <div><span style="color: var(--text-muted);">• Selesai:</span> <b id="dtlTanggalSelesai">-</b></div>
+                            <div><span style="color: var(--text-muted);">• Diambil:</span> <b id="dtlTanggalDiambil">-</b></div>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- Kerusakan & Catatan Teknisi -->
-            <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-bottom: 14px; align-items: start;">
                 <!-- Keluhan Pelanggan -->
                 <div style="background: #fff8e1; border: 1px solid #ffe082; border-radius: 8px; padding: 10px 14px; font-size: 12.5px; color: #5d4037;">
                     <div style="font-weight: bold; font-size: 11px; text-transform: uppercase; color: #b78103; margin-bottom: 3px;">
@@ -1159,9 +1190,18 @@
                 <div style="background: #e8f5e9; border: 1px solid #c8e6c9; border-radius: 8px; padding: 10px 14px; font-size: 12.5px; color: #1b5e20;">
                     <div style="font-weight: bold; font-size: 11px; text-transform: uppercase; color: #2e7d32; margin-bottom: 3px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px;">
                         <span>👨‍🔧 Catatan Teknisi / Tindakan Perbaikan:</span>
-                        <span id="dtlTeknisiBadge" style="font-size: 11px; background: #c8e6c9; padding: 2px 7px; border-radius: 4px; font-weight: 600;">-</span>
+                        <span id="dtlTeknisiBadge" style="font-size: 11px; background: #c8e6c9; padding: 2px 7px; border-radius: 4px; font-weight: 600; margin-right: 4px;">-</span>
+                        <span id="dtlTeknisiBadge2" style="font-size: 11px; background: #e8eaf6; padding: 2px 7px; border-radius: 4px; font-weight: 600; display: none;">-</span>
                     </div>
                     <div id="dtlCatatanTeknisi" style="line-height: 1.5; font-weight: 500;">-</div>
+                </div>
+
+                <!-- Masa Garansi -->
+                <div id="dtlMasaGaransiBox" style="background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px 14px; font-size: 12.5px;">
+                    <div style="font-weight: bold; font-size: 11px; text-transform: uppercase; color: var(--accent-color); margin-bottom: 3px;">
+                        Masa Garansi:
+                    </div>
+                    <div id="dtlMasaGaransiInfo" style="line-height: 1.5; font-weight: 600;">-</div>
                 </div>
 
                 <!-- Rincian Sparepart (SPP) -->
@@ -1277,7 +1317,7 @@
             <!-- Action Buttons -->
             <div style="display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap;">
                 <button class="btn btn-primary" onclick="submitCompleteService(false)" style="height: 36px; padding: 0 16px; font-weight: bold;">💾 Simpan Selesai</button>
-                <button class="btn" onclick="submitCompleteService(true)" style="height: 36px; padding: 0 16px; font-weight: bold; background: #25d366; color: #fff; border: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;" title="Simpan status Selesai dan langsung buka WhatsApp untuk memberi tahu pelanggan bahwa unit siap diambil">📲 Simpan & Beritahu via WA</button>
+                <button class="btn" onclick="submitCompleteService(true)" style="height: 36px; padding: 0 16px; font-weight: bold; background: #25d366; color: #fff; border: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;" title="Simpan status Selesai dan langsung buka WhatsApp untuk memberi tahu pelanggan bahwa unit siap diambil"><span class="wa-icon on-green" aria-hidden="true"></span> Simpan & Beritahu via WA</button>
             </div>
         </div>
     </div>
@@ -1342,7 +1382,7 @@
             <!-- Footer -->
             <div style="display: flex; gap: 10px; padding: 12px 20px; border-top: 1px solid var(--border-color); background: var(--card-bg);">
                 <button type="button" class="btn" onclick="executeSendWhatsAppFromModal()" style="width: 100%; height: 40px; font-weight: bold; font-size: 13px; background: #25d366; color: #fff; border: none; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;">
-                    🚀 Buka WhatsApp & Kirim Pesan
+                    <span class="wa-icon on-green" aria-hidden="true"></span> Buka WhatsApp & Kirim Pesan
                 </button>
             </div>
         </div>
@@ -1412,6 +1452,17 @@
                 </select>
             </div>
 
+            <!-- Opsi Teknisi Pendamping Kedua -->
+            <div id="cpRowTeknisi2" style="background: rgba(124, 58, 237, 0.05); border: 1px dashed #c4b5fd; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; display: none;">
+                <label style="font-size: 11px; font-weight: 600; color: #7c3aed; display: flex; align-items: center; gap: 4px; margin-bottom: 4px;">
+                    <span>👨‍🔧</span> Teknisi Pendamping:
+                </label>
+                <select id="cpSelectTeknisi2" class="form-control" style="height: 34px; font-size: 12px; font-weight: 600; border-color: #c4b5fd;">
+                    <option value="">-- Pilih Teknisi Pendamping --</option>
+                    <option value="Toko / Tanpa Teknisi">🏢 Toko / Tanpa Teknisi Khusus</option>
+                </select>
+            </div>
+
             <!-- Opsi Lama Garansi Servis -->
             <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
                 <div style="flex: 1; min-width: 140px;">
@@ -1453,7 +1504,7 @@
                     🖨️ Cetak Nota
                 </button>
                 <button class="btn" onclick="submitCashierPickup('wa')" style="height: 40px; padding: 0 14px; font-weight: bold; background: #25d366; color: #fff; border: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;" title="Simpan pelunasan dan kirim kwitansi via WhatsApp">
-                    📲 Kirim WA
+                    <span class="wa-icon on-green" aria-hidden="true"></span> Kirim WA
                 </button>
             </div>
         </div>
@@ -1529,6 +1580,17 @@
                     </div>
                 </div>
 
+                <!-- TEKNISI PENDAMPING KEDUA -->
+                <div style="background: rgba(124, 58, 237, 0.06); border: 1.5px solid #c4b5fd; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; display: none;" id="instRowTeknisi2">
+                    <label style="font-size: 11.5px; font-weight: 700; color: #7c3aed; display: flex; align-items: center; gap: 4px; margin-bottom: 6px;">
+                        <span>👨‍🔧</span> Teknisi Pendamping:
+                    </label>
+                    <select id="instSelectTeknisi2" class="form-control" style="height: 36px; font-size: 12.5px; font-weight: 600; border-color: #c4b5fd; background: var(--input-bg);">
+                        <option value="">-- Pilih Teknisi Pendamping --</option>
+                        <option value="Toko / Tanpa Teknisi">🏢 Toko / Tanpa Teknisi Khusus</option>
+                    </select>
+                </div>
+
                 <div style="font-weight: bold; font-size: 12px; color: #107c41; margin-bottom: 6px;">
                     💰 Opsi Pembayaran Tagihan:
                 </div>
@@ -1602,7 +1664,106 @@
         </div>
     </div>
 
-    
+    <!-- Modal Kasir Jual & Beli HP -->
+    <div class="modal-overlay" id="phoneTradeModal" style="display: none; z-index: 10006;">
+        <div class="modal-card" style="max-width: 480px; width: 92%; max-height: 92vh; display: flex; flex-direction: column; padding: 0; overflow: hidden; border-radius: 12px; box-shadow: 0 12px 36px rgba(0,0,0,0.4);">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; border-bottom: 1px solid var(--border-color); background: var(--card-bg);">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 20px;">📱</span>
+                    <div>
+                        <h3 style="margin: 0; font-size: 15px; color: var(--accent-color);">Kasir Jual &amp; Beli HP</h3>
+                        <div style="font-size: 10.5px; color: var(--text-muted); margin-top: 1px;">Sinkron otomatis ke Omset Toko</div>
+                    </div>
+                </div>
+                <button class="toast-close" onclick="closePhoneTradeModal()" title="Tutup">✕</button>
+            </div>
+
+            <div style="padding: 16px 18px; display: flex; gap: 10px;">
+                <button type="button" class="btn" id="phoneBtnJual" onclick="setPhoneTipe('jual')" style="flex: 1; font-weight: bold; color: #107c41; border: 1px solid #107c41; background: #e6f4ed;">Jual HP</button>
+                <button type="button" class="btn" id="phoneBtnBeli" onclick="setPhoneTipe('beli')" style="flex: 1; font-weight: bold; color: #dc2626; border: 1px solid #dc2626; background: #fff1f2;">Beli HP</button>
+            </div>
+
+            <input type="hidden" id="phoneTipe" value="jual">
+
+            <div style="padding: 0 18px 12px 18px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                        <label style="font-size: 11px; font-weight: 600;">Nama Pelanggan</label>
+                        <input type="text" id="phoneNama" class="form-control" placeholder="Nama pembeli / penjual" style="height: 32px; font-size: 12px;">
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                        <label style="font-size: 11px; font-weight: 600;">No HP / WA</label>
+                        <input type="text" id="phoneNoHp" class="form-control" placeholder="0812..." style="height: 32px; font-size: 12px;">
+                    </div>
+                </div>
+                <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 4px;">
+                    <label style="font-size: 11px; font-weight: 600;">Merk / Model HP</label>
+                    <input type="text" id="phoneMerk" class="form-control" placeholder="Contoh: iPhone 13 / Samsung A54" style="height: 32px; font-size: 12px;">
+                </div>
+                <div style="margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                        <label style="font-size: 11px; font-weight: 600;">IMEI / SN</label>
+                        <input type="text" id="phoneImei" class="form-control" placeholder="IMEI / SN" style="height: 32px; font-size: 12px;">
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                        <label style="font-size: 11px; font-weight: 600;">Kondisi</label>
+                        <select id="phoneKondisi" class="form-control" style="height: 32px; font-size: 12px;">
+                            <option value="Mulus">Mulus</option>
+                            <option value="Minus">Minus</option>
+                            <option value="Retak">Layar Retak</option>
+                            <option value="Rusak">Rusak / Part</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                        <label style="font-size: 11px; font-weight: 600;">Garansi</label>
+                        <select id="phoneGaransi" class="form-control" style="height: 32px; font-size: 12px;">
+                            <option value="7 Hari">7 Hari</option>
+                            <option value="14 Hari">14 Hari</option>
+                            <option value="30 Hari">30 Hari</option>
+                            <option value="Tidak Ada">Tidak Ada Garansi</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="margin-top: 10px; background: var(--input-bg); padding: 10px 12px; border-radius: 6px; border: 1px solid var(--border-color);">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 6px;">
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <label style="font-size: 11px; font-weight: 600;">Harga Jual (Rp)</label>
+                            <input type="text" id="phoneHargaJual" class="form-control" placeholder="0" oninput="formatCurrency(this)" onkeyup="formatCurrency(this); hitungPhoneLaba()" style="height: 30px; font-size: 12px; font-weight: bold;">
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <label style="font-size: 11px; font-weight: 600;">Modal Beli (Rp)</label>
+                            <input type="text" id="phoneModalBeli" class="form-control" placeholder="0" oninput="formatCurrency(this)" onkeyup="formatCurrency(this); hitungPhoneLaba()" style="height: 30px; font-size: 12px; font-weight: bold;">
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 12px;">
+                        <span style="color: #16a34a; font-weight: bold;">Estimasi Laba:</span>
+                        <span id="phoneLaba" style="color: #16a34a; font-weight: bold;">Rp 0</span>
+                    </div>
+                </div>
+                <div style="margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                        <label style="font-size: 11px; font-weight: 600;">Metode Bayar</label>
+                        <select id="phoneMetode" class="form-control" style="height: 32px; font-size: 12px;">
+                            <option value="Tunai">Tunai</option>
+                            <option value="Transfer">Transfer</option>
+                            <option value="QRIS">QRIS</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                        <label style="font-size: 11px; font-weight: 600;">Catatan</label>
+                        <input type="text" id="phoneCatatan" class="form-control" placeholder="Catatan opsional" style="height: 32px; font-size: 12px;">
+                    </div>
+                </div>
+            </div>
+
+            <div style="padding: 12px 18px 16px 18px; display: flex; gap: 8px; justify-content: flex-end;">
+                <button class="btn" onclick="closePhoneTradeModal()" style="height: 36px;">Batal</button>
+                <button class="btn" onclick="simpanPhoneTrade('wa')" style="height: 36px; background:#25d366; color:#fff; border:none; font-weight:bold;">📲 WA</button>
+                <button class="btn btn-primary" onclick="simpanPhoneTrade('print')" style="height: 36px; font-weight: bold;">💾 Simpan & Cetak</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal Rekapitulasi Teknisi & Laporan Sparepart (SPP) -->
     <div class="modal-overlay" id="rekapTeknisiModal" style="display: none; z-index: 10005;">
         <div class="modal-card" style="max-width: 960px; width: 95%; max-height: 90vh; display: flex; flex-direction: column; padding: 0; overflow: hidden; border-radius: 12px; box-shadow: 0 12px 36px rgba(0,0,0,0.4);">
@@ -1906,6 +2067,69 @@
 
     <div class="container" id="appContainer" style="opacity: 0; pointer-events: none;">
         <!-- ========================================================
+             SIDEBAR KHUSUS ROLE ADMIN (KASIR TOKO)
+             ======================================================== -->
+        <aside id="adminSidebar" class="superadmin-sidebar admin-sidebar" style="display: none;">
+            <!-- Brand Info -->
+            <div class="sidebar-brand">
+                <img id="adminSidebarLogoImg" class="sidebar-logo" src="default_logo.ico" alt="Logo">
+                <div style="flex: 1; min-width: 0;">
+                    <div class="sidebar-brand-title" id="adminSidebarBrandName" style="white-space: normal; word-break: break-word;">DHANZCELL SMARTPHONE</div>
+                    <span class="sidebar-brand-badge">Kasir / Admin</span>
+                </div>
+            </div>
+
+            <!-- Navigation Menu Items -->
+            <nav class="sidebar-menu">
+                <button type="button" class="sidebar-nav-item active" id="adminNavPembukuan" onclick="switchAdminSidebarView('pembukuan')" title="Pembukuan Keuangan">
+                    <span class="sb-icon">💰</span>
+                    <span class="sb-label">Pembukuan Keuangan</span>
+                </button>
+                <button type="button" class="sidebar-nav-item" id="adminNavServis" onclick="switchAdminSidebarView('servis')" title="Dashboard Servis">
+                    <span class="sb-icon">🔧</span>
+                    <span class="sb-label">Dashboard Servis</span>
+                    <span class="sb-badge" id="adminActiveServiceBadge" style="display: none;">0</span>
+                </button>
+
+                <div class="sidebar-submenu" id="adminServisSubmenu">
+                    <button type="button" class="sidebar-nav-item sidebar-subitem" id="adminSubFormServis" onclick="goToAdminServiceSection('form')" title="Formulir Penerimaan Servis Baru">
+                        <span class="sb-icon">📝</span>
+                        <span class="sb-label">Formulir Penerimaan Servis Baru</span>
+                    </button>
+                    <button type="button" class="sidebar-nav-item sidebar-subitem" id="adminSubGaransiHabis" onclick="goToAdminServiceSection('garansi')" title="Masa Garansi Habis">
+                        <span class="sb-icon">⏰</span>
+                        <span class="sb-label">Masa Garansi Habis</span>
+                        <span class="sb-badge" id="adminGaransiHabisBadge" style="display:none; margin-left:auto; background:#dc2626; color:#fff;">0</span>
+                    </button>
+                    <button type="button" class="sidebar-nav-item sidebar-subitem" id="adminSubAntrean" onclick="goToAdminServiceSection('antrean')" title="Antrean & Riwayat Servis">
+                        <span class="sb-icon">📋</span>
+                        <span class="sb-label">Antrean &amp; Riwayat Servis</span>
+                    </button>
+                    <button type="button" class="sidebar-nav-item sidebar-subitem" id="adminSubHandphone" onclick="openPhoneTransactionModal()" title="Kasir Jual & Beli Handphone">
+                        <span class="sb-icon">📱</span>
+                        <span class="sb-label">Jual &amp; Beli HP</span>
+                    </button>
+                </div>
+            </nav>
+
+            <!-- Bottom Section -->
+            <div class="sidebar-footer">
+                <button type="button" class="sidebar-nav-item sb-settings-btn" id="adminNavSettings" onclick="openSettingsModal()" title="Pengaturan">
+                    <span class="sb-icon">⚙️</span>
+                    <span class="sb-label">Pengaturan</span>
+                </button>
+                <button type="button" class="sidebar-nav-item sb-sync-btn" id="adminNavSync" onclick="syncDatabases()" title="Sync database PC dan Server">
+                    <span class="sb-icon">🔄</span>
+                    <span class="sb-label">Sync</span>
+                </button>
+                <button type="button" class="sidebar-nav-item sb-logout-btn" id="adminNavLogout" onclick="logout()" title="Keluar">
+                    <span class="sb-icon">🚪</span>
+                    <span class="sb-label">Keluar</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- ========================================================
              SIDEBAR KHUSUS ROLE SUPERADMIN (OWNER / PEMILIK TOKO)
              ======================================================== -->
         <aside id="superadminSidebar" class="superadmin-sidebar" style="display: none;">
@@ -1938,6 +2162,10 @@
                     <span class="sb-icon">🛒</span>
                     <span class="sb-label">Toko Spp</span>
                     <span class="sb-badge-tag">Skeleton</span>
+                </button>
+                <button type="button" class="sidebar-nav-item" id="sbNavPhoneTrades" onclick="openPhoneTradeModal()" title="Jual & Beli HP">
+                    <span class="sb-icon">📱</span>
+                    <span class="sb-label">Transaksi HP</span>
                 </button>
 
                 <div class="sidebar-menu-label" style="margin-top: 10px;">MANAJEMEN SISTEM</div>
@@ -2337,6 +2565,94 @@
             </div>
         </div>
 
+                <!-- KARTU KHUSUS ROLE ADMIN: HASIL SERVISAN DIAMBIL/LUNAS HARI INI & BAGI HASIL TEKNISI -->
+        <div class="card" id="cardHasilServisHariIniAdmin" style="display: none; background: var(--card-bg, #ffffff); border: 1.5px solid #0284c7; border-radius: 10px; margin-top: 0px; margin-bottom: 12px; padding: 10px 14px; box-shadow: 0 2px 10px rgba(2, 132, 199, 0.08);">
+            
+            <!-- Header Kartu -->
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 10px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 18px; background: #e0f2fe; color: #0284c7; padding: 3px 6px; border-radius: 6px; border: 1px solid #bae6fd;">💵</span>
+                    <div>
+                        <h3 style="margin: 0; font-size: 14px; color: #0284c7; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+                            Hasil Servis Diambil Hari Ini
+                            <span id="badgePersenJasaAdminReview" style="font-size: 11px; background: #0284c7; color: #ffffff; padding: 2px 8px; border-radius: 10px; font-weight: 600;">Semua Teknisi</span>
+                        </h3>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">
+                            Khusus Kasir / Admin &bull; Status Servis: <b>Diambil Hari Ini</b> (<span id="labelTglHariIniAdmin">-</span>)
+                        </div>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <div style="display: flex; align-items: center; gap: 5px;">
+                        <label style="font-size: 11px; font-weight: 600; color: var(--text-muted);">Pilih Teknisi:</label>
+                        <select id="selectTechReviewAdmin" onchange="renderHasilServisHariIniAdmin()" style="height: 28px; font-size: 11px; padding: 0 6px; border-radius: 6px; border: 1px solid #bae6fd; background: var(--input-bg, #fff); color: var(--text-color); cursor: pointer; font-weight: 500;">
+                            <option value="">👨‍🔧 Semua Teknisi (Akumulasi)</option>
+                        </select>
+                    </div>
+                    <button type="button" class="btn" onclick="renderHasilServisHariIniAdmin()" style="height: 28px; padding: 0 8px; font-size: 11px; background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd; border-radius: 6px; cursor: pointer; font-weight: 600;" title="Segarkan data hari ini">🔄</button>
+                    <button type="button" class="btn" onclick="filterServiceTableToTodayPicked()" style="height: 28px; background: #0284c7; color: #ffffff; border: none; font-size: 11px; font-weight: 600; padding: 0 10px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;" title="Lihat daftar tiket yang masuk dalam hitungan ini">
+                        📋 Rincian Tiket Hari Ini
+                    </button>
+                </div>
+            </div>
+
+            <!-- 5 Card KPI Kompak -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px;">
+                
+                <!-- 1. Unit Selesai / Diambil -->
+                <div onclick="filterServiceTableToTodayPicked()" title="Klik untuk melihat daftar tiket servis yang diambil hari ini" style="background: var(--input-bg, #ffffff); border: 1.5px solid #bae6fd; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 1px 4px rgba(2, 132, 199, 0.05); cursor: pointer; transition: transform 0.12s ease, box-shadow 0.12s ease;" onmouseover="this.style.boxShadow='0 4px 12px rgba(2,132,199,0.18)'; this.style.transform='translateY(-1px)';" onmouseout="this.style.boxShadow='0 1px 4px rgba(2, 132, 199, 0.05)'; this.style.transform='translateY(0)';">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 11px; color: #0284c7; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;">📱 Unit Diambil</span>
+                        <span style="font-size: 14px;">📦</span>
+                    </div>
+                    <div style="font-size: 18px; font-weight: 800; color: #0284c7; margin-top: 4px;" id="valAdminTodayUnit">0 Unit</div>
+                </div>
+
+                <!-- 2. Total Omset Servis -->
+                <div style="background: var(--input-bg, #ffffff); border: 1.5px solid #bae6fd; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 1px 4px rgba(2, 132, 199, 0.05);">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 11px; color: #107c41; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;">📊 Omset Servis</span>
+                        <span style="font-size: 14px;">📈</span>
+                    </div>
+                    <div style="font-size: 18px; font-weight: 800; color: #107c41; margin-top: 4px;" id="valAdminTodayOmset">Rp 0</div>
+                </div>
+
+                <!-- 3. Modal SPP -->
+                <div style="background: var(--input-bg, #ffffff); border: 1.5px solid #bae6fd; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 1px 4px rgba(2, 132, 199, 0.05);">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 11px; color: #dc2626; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;">🔩 Modal SPP</span>
+                        <span style="font-size: 14px;">⚙️</span>
+                    </div>
+                    <div style="font-size: 18px; font-weight: 800; color: #dc2626; margin-top: 4px;" id="valAdminTodaySpp">Rp 0</div>
+                </div>
+
+                <!-- 4. Bagi Hasil Teknisi -->
+                <div style="background: linear-gradient(135deg, rgba(2, 132, 199, 0.12) 0%, rgba(3, 105, 161, 0.04) 100%), var(--card-bg, #ffffff); border: 1.5px solid #0284c7; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.08);">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 11px; color: #0369a1; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;">💰 Bagi Hasil Teknisi</span>
+                        <span style="font-size: 15px;">💵</span>
+                    </div>
+                    <div style="font-size: 19px; font-weight: 900; color: #0284c7; margin-top: 4px;" id="valAdminTodayBagiHasil">Rp 0</div>
+                    <div style="font-size: 9.5px; color: #0369a1; font-weight: 600; margin-top: 4px; border-top: 1px dashed rgba(2, 132, 199, 0.25); padding-top: 4px;" id="valAdminTodayRumusDetail">
+                        Rumus: (Omset Rp 0 &minus; SPP Rp 0) &times; 0% = Rp 0
+                    </div>
+                </div>
+
+                <!-- 5. Hak Kas Toko (Net Bersih Toko) -->
+                <div style="background: var(--input-bg, #ffffff); border: 1.5px solid #107c41; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 1px 4px rgba(16, 124, 65, 0.05);">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 11px; color: #107c41; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;">🏢 Bersih Toko</span>
+                        <span style="font-size: 14px;">🏪</span>
+                    </div>
+                    <div style="font-size: 18px; font-weight: 800; color: #107c41; margin-top: 4px;" id="valAdminTodayHakToko">Rp 0</div>
+                    <div style="font-size: 9.5px; color: var(--text-muted); font-weight: 500; margin-top: 4px; border-top: 1px dashed var(--border-color); padding-top: 4px;">
+                        Laba Jasa Toko setelah dipotong Hak Teknisi
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
         <!-- Input Card (Non-Servis & Operasional) -->
         <div class="card" id="transactionInputSection">
             <div class="card-title" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
@@ -2426,8 +2742,8 @@
         <!-- Chart Card (Grafik Omset & Hasil) - HANYA TERLIHAT DI ROLE SUPERADMIN -->
         <div class="card" id="chartCard" style="display: none;">
             <div class="card-title" style="display: flex; justify-content: space-between; align-items: center;">
-                <span>📈 Grafik Tren Omset & Hasil Keuangan</span>
-                <span style="font-size: 11px; color: var(--text-muted); font-weight: normal;">Visualisasi pergerakan data harian</span>
+                <span>📈 Grafik Laba Bersih per Bulan</span>
+                <span style="font-size: 11px; color: var(--text-muted); font-weight: normal;">Total laba bersih per bulan (agregasi dari transaksi harian)</span>
             </div>
             <div class="chart-container">
                 <canvas id="financialChart"></canvas>
@@ -2612,100 +2928,12 @@
             </div>
         </div>
 
-        <!-- KARTU KHUSUS ROLE ADMIN: HASIL SERVISAN DIAMBIL/LUNAS HARI INI & BAGI HASIL TEKNISI -->
-        <div class="card" id="cardHasilServisHariIniAdmin" style="display: none; background: var(--card-bg, #ffffff); border: 1.5px solid #0284c7; border-radius: 10px; margin-top: 0px; margin-bottom: 12px; padding: 10px 14px; box-shadow: 0 2px 10px rgba(2, 132, 199, 0.08);">
-            
-            <!-- Header Kartu -->
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 10px;">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                    <span style="font-size: 18px; background: #e0f2fe; color: #0284c7; padding: 3px 6px; border-radius: 6px; border: 1px solid #bae6fd;">💵</span>
-                    <div>
-                        <h3 style="margin: 0; font-size: 14px; color: #0284c7; font-weight: 700; display: flex; align-items: center; gap: 8px;">
-                            Hasil Servis Lunas &amp; Diambil Hari Ini
-                            <span id="badgePersenJasaAdminReview" style="font-size: 11px; background: #0284c7; color: #ffffff; padding: 2px 8px; border-radius: 10px; font-weight: 600;">Semua Teknisi</span>
-                        </h3>
-                        <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">
-                            Khusus Kasir / Admin • Status Servis: <b>Diambil / Lunas Hari Ini</b> (<span id="labelTglHariIniAdmin">-</span>)
-                        </div>
-                    </div>
-                </div>
-                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                    <div style="display: flex; align-items: center; gap: 5px;">
-                        <label style="font-size: 11px; font-weight: 600; color: var(--text-muted);">Pilih Teknisi:</label>
-                        <select id="selectTechReviewAdmin" onchange="renderHasilServisHariIniAdmin()" style="height: 28px; font-size: 11px; padding: 0 6px; border-radius: 6px; border: 1px solid #bae6fd; background: var(--input-bg, #fff); color: var(--text-color); cursor: pointer; font-weight: 500;">
-                            <option value="">👨‍🔧 Semua Teknisi (Akumulasi)</option>
-                        </select>
-                    </div>
-                    <button type="button" class="btn" onclick="renderHasilServisHariIniAdmin()" style="height: 28px; padding: 0 8px; font-size: 11px; background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd; border-radius: 6px; cursor: pointer; font-weight: 600;" title="Segarkan data hari ini">🔄</button>
-                    <button type="button" class="btn" onclick="filterServiceTableToTodayPicked()" style="height: 28px; background: #0284c7; color: #ffffff; border: none; font-size: 11px; font-weight: 600; padding: 0 10px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;" title="Lihat daftar tiket yang masuk dalam hitungan ini">
-                        📋 Rincian Tiket Hari Ini
-                    </button>
-                </div>
-            </div>
-
-            <!-- 5 Card KPI Kompak -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px;">
-                
-                <!-- 1. Unit Selesai / Diambil -->
-                <div style="background: var(--input-bg, #ffffff); border: 1.5px solid #bae6fd; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 1px 4px rgba(2, 132, 199, 0.05);">
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <span style="font-size: 11px; color: #0284c7; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;">📱 Unit Diambil</span>
-                        <span style="font-size: 14px;">📦</span>
-                    </div>
-                    <div style="font-size: 18px; font-weight: 800; color: #0284c7; margin-top: 4px;" id="valAdminTodayUnit">0 Unit</div>
-                </div>
-
-                <!-- 2. Total Omset Servis -->
-                <div style="background: var(--input-bg, #ffffff); border: 1.5px solid #bae6fd; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 1px 4px rgba(2, 132, 199, 0.05);">
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <span style="font-size: 11px; color: #107c41; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;">📊 Omset Servis</span>
-                        <span style="font-size: 14px;">📈</span>
-                    </div>
-                    <div style="font-size: 18px; font-weight: 800; color: #107c41; margin-top: 4px;" id="valAdminTodayOmset">Rp 0</div>
-                </div>
-
-                <!-- 3. Modal SPP -->
-                <div style="background: var(--input-bg, #ffffff); border: 1.5px solid #bae6fd; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 1px 4px rgba(2, 132, 199, 0.05);">
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <span style="font-size: 11px; color: #dc2626; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;">🔩 Modal SPP</span>
-                        <span style="font-size: 14px;">⚙️</span>
-                    </div>
-                    <div style="font-size: 18px; font-weight: 800; color: #dc2626; margin-top: 4px;" id="valAdminTodaySpp">Rp 0</div>
-                </div>
-
-                <!-- 4. Bagi Hasil Teknisi -->
-                <div style="background: linear-gradient(135deg, rgba(2, 132, 199, 0.12) 0%, rgba(3, 105, 161, 0.04) 100%), var(--card-bg, #ffffff); border: 1.5px solid #0284c7; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.08);">
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <span style="font-size: 11px; color: #0369a1; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;">💰 Bagi Hasil Teknisi</span>
-                        <span style="font-size: 15px;">💵</span>
-                    </div>
-                    <div style="font-size: 19px; font-weight: 900; color: #0284c7; margin-top: 4px;" id="valAdminTodayBagiHasil">Rp 0</div>
-                    <div style="font-size: 9.5px; color: #0369a1; font-weight: 600; margin-top: 4px; border-top: 1px dashed rgba(2, 132, 199, 0.25); padding-top: 4px;" id="valAdminTodayRumusDetail">
-                        Rumus: (Omset Rp 0 − SPP Rp 0) × 0% = Rp 0
-                    </div>
-                </div>
-
-                <!-- 5. Hak Kas Toko (Net Bersih Toko) -->
-                <div style="background: var(--input-bg, #ffffff); border: 1.5px solid #107c41; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 1px 4px rgba(16, 124, 65, 0.05);">
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <span style="font-size: 11px; color: #107c41; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;">🏢 Bersih Toko</span>
-                        <span style="font-size: 14px;">🏪</span>
-                    </div>
-                    <div style="font-size: 18px; font-weight: 800; color: #107c41; margin-top: 4px;" id="valAdminTodayHakToko">Rp 0</div>
-                    <div style="font-size: 9.5px; color: var(--text-muted); font-weight: 500; margin-top: 4px; border-top: 1px dashed var(--border-color); padding-top: 4px;">
-                        Laba Jasa Toko setelah dipotong Hak Teknisi
-                    </div>
-                </div>
-
-            </div>
-        </div>
-
-        </div> <!-- /dashboardPembukuanView -->
+</div> <!-- /dashboardPembukuanView -->
 
         <!-- 2. TAMPILAN DASHBOARD SERVIS & REPARASI -->
         <div id="dashboardServisView" style="display: none;">
             <!-- Summary KPI Servis -->
-            <div class="summary-cards">
+            <div class="summary-cards" id="serviceSummaryCards">
                 <div class="summary-card">
                     <h3>Total Servis</h3>
                     <div class="value" id="srvSumTotal">0</div>
@@ -2935,6 +3163,42 @@
                 </div>
             </div>
 
+            <!-- KARTU KHUSUS ROLE ADMIN: RIWAYAT SERVIS YANG MASA GARANSINYA HABIS HARI INI -->
+            <div class="card" id="cardMasaGaransiHabis" style="display: none; background: var(--card-bg, #ffffff); border: 1.5px solid #dc2626; border-radius: 10px; margin-bottom: 12px; padding: 10px 14px; box-shadow: 0 2px 10px rgba(220, 38, 38, 0.08);">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 10px;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="font-size: 18px; background: #fee2e2; color: #dc2626; padding: 3px 6px; border-radius: 6px; border: 1px solid #fecaca;">⏰</span>
+                        <div>
+                            <h3 style="margin: 0; font-size: 14px; color: #dc2626; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+                                Masa Garansi Habis
+                                <span id="badgeMasaGaransiHabis" onclick="handleWarrantyBadgeClick(event)" title="Klik untuk lihat tiket garansi yang habis hari ini" style="font-size: 11px; background: #e2e3e5; color: #383d41; padding: 2px 8px; border-radius: 10px; font-weight: 700; cursor: pointer;">0 tiket</span>
+                            </h3>
+                            <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">
+                                Riwayat servis yang garansinya habis pada <b id="labelMasaGaransiHabisTgl">-</b> &bull; Khusus Admin
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn" onclick="renderMasaGaransiHabisCard()" style="height: 28px; padding: 0 8px; font-size: 11px; background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; border-radius: 6px; cursor: pointer; font-weight: 600;" title="Segarkan daftar garansi yang habis hari ini">🔄 Segarkan</button>
+                </div>
+                <div class="table-responsive">
+                    <table style="font-size: 11.5px;">
+                        <thead>
+                            <tr>
+                                <th style="width: 45px;">No</th>
+                                <th>Kode Tiket</th>
+                                <th>Pelanggan</th>
+                                <th>Unit &amp; Model</th>
+                                <th>Tgl Selesai</th>
+                                <th>Masa Garansi</th>
+                                <th>Status</th>
+                                <th style="text-align: center;">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="masaGaransiHabisBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
             <!-- Card: Antrean & Riwayat Servis -->
             <div class="card" id="serviceListCard">
                 <div class="card-title" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
@@ -2998,6 +3262,7 @@
                                 <th>Unit & Model</th>
                                 <th>Layanan</th>
                                 <th>Keluhan & Catatan</th>
+                                <th style="width: 165px;">Masa Garansi <span id="badgeGaransiHabisHariIni" onclick="handleWarrantyBadgeClick(event)" title="Klik untuk lihat tiket garansi yang habis hari ini" style="display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 10px; background: #e2e3e5; color: #383d41; font-size: 10px; font-weight: 700; cursor: pointer;">0</span></th>
                                 <th class="text-right">Estimasi Biaya</th>
                                 <th style="text-align: center;">Status</th>
                                 <th class="no-print" style="text-align: center; width: 180px;">Aksi</th>
@@ -3519,7 +3784,110 @@
                 if (typeof renderHasilServisHariIniAdmin === 'function') renderHasilServisHariIniAdmin();
             }
         }
+        if (currentUser && currentUser.role === 'admin' && typeof updateAdminSidebarActive === 'function') {
+            updateAdminSidebarActive(view);
+        }
         localStorage.setItem('autocash_main_dashboard', view);
+    }
+
+    var currentAdminServiceSection = localStorage.getItem('autocash_admin_service_section') || 'form';
+
+    function resetAdminServiceSectionVisibility() {
+        var defaults = {
+            serviceSummaryCards: '',
+            cardBagiHasilTeknisi: 'none',
+            serviceFormCard: '',
+            cardMasaGaransiHabis: 'none',
+            serviceListCard: ''
+        };
+        Object.keys(defaults).forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) el.style.display = defaults[id];
+        });
+    }
+
+    function applyAdminServiceSectionVisibility() {
+        if (!currentUser || currentUser.role !== 'admin') {
+            resetAdminServiceSectionVisibility();
+            return;
+        }
+
+        var targetMap = {
+            form: 'serviceFormCard',
+            garansi: 'cardMasaGaransiHabis',
+            antrean: 'serviceListCard'
+        };
+        var visibleId = targetMap[currentAdminServiceSection] || targetMap.form;
+        var allIds = ['serviceSummaryCards', 'cardBagiHasilTeknisi', 'serviceFormCard', 'cardMasaGaransiHabis', 'serviceListCard'];
+
+        allIds.forEach(function(id) {
+            var el = document.getElementById(id);
+            if (!el) return;
+            if (id === visibleId) {
+                el.style.display = (id === 'cardMasaGaransiHabis') ? 'block' : '';
+            } else {
+                el.style.display = 'none';
+            }
+        });
+    }
+
+    function updateAdminSidebarActive(view) {
+        var navPbk = document.getElementById('adminNavPembukuan');
+        var navSrv = document.getElementById('adminNavServis');
+        var submenu = document.getElementById('adminServisSubmenu');
+        if (navPbk) navPbk.classList.toggle('active', view === 'pembukuan');
+        if (navSrv) navSrv.classList.toggle('active', view === 'servis');
+        if (submenu) submenu.style.display = (view === 'servis') ? 'flex' : 'none';
+
+        var subMap = {
+            form: 'adminSubFormServis',
+            garansi: 'adminSubGaransiHabis',
+            antrean: 'adminSubAntrean'
+        };
+        Object.keys(subMap).forEach(function(key) {
+            var el = document.getElementById(subMap[key]);
+            if (el) el.classList.toggle('active', view === 'servis' && key === currentAdminServiceSection);
+        });
+
+        if (view === 'servis') applyAdminServiceSectionVisibility();
+        else resetAdminServiceSectionVisibility();
+    }
+
+    function switchAdminSidebarView(view) {
+        if (typeof switchMainDashboard === 'function') switchMainDashboard(view);
+        updateAdminSidebarActive(view);
+    }
+
+    function goToAdminServiceSection(section, options) {
+        var targetMap = {
+            form: 'serviceFormCard',
+            garansi: 'cardMasaGaransiHabis',
+            antrean: 'serviceListCard'
+        };
+        var opts = options || {};
+        var targetId = targetMap[section];
+        if (!targetId) return;
+
+        currentAdminServiceSection = section;
+        localStorage.setItem('autocash_admin_service_section', section);
+        updateAdminSidebarActive('servis');
+
+        var focusTarget = function() {
+            var target = document.getElementById(targetId);
+            if (!target) return;
+            if (opts.scroll === false) return;
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            target.style.transition = 'box-shadow 0.3s ease';
+            target.style.boxShadow = '0 0 0 3px rgba(2, 132, 199, 0.35)';
+            setTimeout(function() { target.style.boxShadow = ''; }, 1200);
+        };
+
+        if (currentMainDashboard !== 'servis') {
+            if (typeof switchMainDashboard === 'function') switchMainDashboard('servis');
+            setTimeout(focusTarget, 250);
+        } else {
+            focusTarget();
+        }
     }
 
     // ========================================================
@@ -3875,14 +4243,23 @@
             var waBtn = '';
             if (phoneRaw) {
                 var phoneFormatted = phoneRaw.startsWith('0') ? '62' + phoneRaw.slice(1) : phoneRaw;
-                waBtn = '<a href="https://wa.me/' + phoneFormatted + '" target="_blank" onclick="event.stopPropagation()" class="ovw-srv-wa-link" title="Chat WhatsApp Pelanggan">💬 ' + escapeHtml(it.nama_pelanggan || '') + '</a>';
+                waBtn = '<a href="https://wa.me/' + phoneFormatted + '" target="_blank" onclick="event.stopPropagation()" class="ovw-srv-wa-link" title="Chat WhatsApp Pelanggan"><span class="wa-icon" aria-hidden="true"></span> ' + escapeHtml(it.nama_pelanggan || '') + '</a>';
             } else {
                 waBtn = '<span>👤 <b>' + escapeHtml(it.nama_pelanggan || '-') + '</b></span>';
             }
 
-            var techLabel = it.teknisi_nama 
-                ? '<span style="color: #7c3aed; font-weight: 600;">👨‍🔧 ' + escapeHtml(it.teknisi_nama) + '</span>' 
-                : '<span style="color: var(--text-muted); font-style: italic;">Belum ada teknisi</span>';
+            var hasTek1 = it.teknisi_nama && it.teknisi_nama.trim() !== '' && it.teknisi_nama !== '-' && it.teknisi_nama.toLowerCase() !== 'null';
+            var hasTek2 = it.teknisi_nama_2 && it.teknisi_nama_2.trim() !== '' && it.teknisi_nama_2 !== '-' && it.teknisi_nama_2.toLowerCase() !== 'null';
+            
+            var techLabel = '';
+            if (hasTek1) {
+                techLabel = '<span style="color: #7c3aed; font-weight: 600;">👨‍🔧 ' + escapeHtml(it.teknisi_nama) + '</span>';
+                if (hasTek2) {
+                    techLabel += ' <span style="color: #283593; font-weight: 600; background: #e8eaf6; padding: 0 4px; border-radius: 3px; font-size: 10px;">+' + escapeHtml(it.teknisi_nama_2) + '</span>';
+                }
+            } else {
+                techLabel = '<span style="color: var(--text-muted); font-style: italic;">Belum ada teknisi</span>';
+            }
 
             var biayaVal = (it.biaya_akhir && it.biaya_akhir > 0) ? it.biaya_akhir : (it.estimasi_biaya || 0);
 
@@ -4813,8 +5190,9 @@
         } else if (isTeknisi) {
             list = services.filter(function(s) {
                 var st = (s.teknisi_nama || '').toLowerCase();
+                var st2 = (s.teknisi_nama_2 || '').toLowerCase();
                 var sc = (s.created_by || '').toLowerCase();
-                return st === myName || st === myUser || sc === myUser;
+                return st === myName || st === myUser || st2 === myName || st2 === myUser || sc === myUser;
             });
         }
 
@@ -4863,6 +5241,16 @@
                 sbActiveBadge.style.display = 'inline-block';
             } else {
                 sbActiveBadge.style.display = 'none';
+            }
+        }
+
+        var adminActiveBadge = document.getElementById('adminActiveServiceBadge');
+        if (adminActiveBadge) {
+            if (activeCount > 0) {
+                adminActiveBadge.innerText = activeCount;
+                adminActiveBadge.style.display = 'inline-block';
+            } else {
+                adminActiveBadge.style.display = 'none';
             }
         }
 
@@ -5018,6 +5406,11 @@
             return;
         }
 
+        // Admin sidebar: pastikan section form aktif agar form terlihat
+        if (currentUser && currentUser.role === 'admin' && typeof goToAdminServiceSection === 'function') {
+            goToAdminServiceSection('form', { scroll: false });
+        }
+
         // Jika form sedang di-hide oleh Superadmin, otomatis tampilkan kembali untuk edit
         var srvFormCard = document.getElementById('serviceFormCard');
         if (srvFormCard) srvFormCard.style.display = 'block';
@@ -5124,13 +5517,13 @@
         // Validasi hak akses role
         var curRole = currentUser ? (currentUser.role || 'admin') : 'admin';
         if (curRole === 'admin') {
-            if (!['Baru', 'Instan', 'Claim Garansi', 'Diambil'].includes(newStatus)) {
-                showToast("Role Admin hanya berwenang mengubah status ke Baru, Instan, Claim Garansi, atau Diambil.", "warning");
+            if (!['Baru', 'Instan', 'Claim Garansi', 'Konfirmasi', 'Diambil', 'Batal'].includes(newStatus)) {
+                showToast("Role Admin hanya berwenang mengubah status ke Baru, Instan, Claim Garansi, Konfirmasi, Diambil, atau Cancel.", "warning");
                 return;
             }
         } else if (curRole === 'teknisi') {
-            if (!['Sedang Dikerjakan', 'Selesai', 'Batal'].includes(newStatus)) {
-                showToast("Role Teknisi hanya berwenang mengubah status ke Diproses, Selesai, atau Batal.", "warning");
+            if (!['Sedang Dikerjakan', 'Selesai', 'Konfirmasi', 'Batal'].includes(newStatus)) {
+                showToast("Role Teknisi hanya berwenang mengubah status ke Diproses, Selesai, Konfirmasi, atau Batal.", "warning");
                 return;
             }
         }
@@ -5363,6 +5756,7 @@
         // Muat opsi teknisi untuk modal kasir
         if (typeof populateInstantTechnicians === 'function') {
             populateInstantTechnicians(s.teknisi_nama || '', 'cpSelectTeknisi');
+            populateInstantTechnicians(s.teknisi_nama_2 || '', 'cpSelectTeknisi2');
         }
 
         calculateCashierChange();
@@ -5418,6 +5812,8 @@
         // Update objek lokal segera untuk menghindari race condition cetak nota
         var selCpTek = document.getElementById('cpSelectTeknisi');
         var chosenTekCp = selCpTek ? (selCpTek.value || '').trim() : '';
+        var selCpTek2 = document.getElementById('cpSelectTeknisi2');
+        var chosenTekCp2 = selCpTek2 ? (selCpTek2.value || '').trim() : '';
 
         var localS = services.find(function(item) { return item.id === id; });
         if (localS) {
@@ -5427,7 +5823,9 @@
             localS.metode_pembayaran = metodeBayar;
             localS.garansi = garansiVal;
             if (chosenTekCp) localS.teknisi_nama = chosenTekCp;
+            if (chosenTekCp2) localS.teknisi_nama_2 = chosenTekCp2;
             if (!localS.tanggal_selesai) localS.tanggal_selesai = getSystemDate();
+            if (!localS.tanggal_diambil) localS.tanggal_diambil = getSystemDate();
         }
 
         var cpPayload = {
@@ -5442,6 +5840,9 @@
         };
         if (chosenTekCp) {
             cpPayload.teknisi_nama = chosenTekCp;
+        }
+        if (chosenTekCp2) {
+            cpPayload.teknisi_nama_2 = chosenTekCp2;
         }
 
         fetch('/api/services/status', {
@@ -5523,6 +5924,7 @@
 
         // Muat daftar teknisi dan pilih teknisi yang sesuai
         populateInstantTechnicians(s.teknisi_nama || '', 'instSelectTeknisi');
+        populateInstantTechnicians(s.teknisi_nama_2 || '', 'instSelectTeknisi2');
 
         calculateInstantChange();
         document.getElementById('instantServiceModal').style.display = 'flex';
@@ -5601,6 +6003,198 @@
         document.getElementById('instantServiceModal').style.display = 'none';
     }
 
+    function openPhoneTradeModal() {
+        document.getElementById('phoneTradeModal').style.display = 'flex';
+        // Reset form
+        document.getElementById('phoneTipe').value = 'jual';
+        setPhoneTipe('jual');
+        document.getElementById('phoneNama').value = '';
+        document.getElementById('phoneNoHp').value = '';
+        document.getElementById('phoneMerk').value = '';
+        document.getElementById('phoneImei').value = '';
+        document.getElementById('phoneKondisi').value = 'Mulus';
+        document.getElementById('phoneGaransi').value = '7 Hari';
+        document.getElementById('phoneHargaJual').value = '0';
+        document.getElementById('phoneModalBeli').value = '0';
+        document.getElementById('phoneMetode').value = 'Tunai';
+        document.getElementById('phoneCatatan').value = '';
+        hitungPhoneLaba();
+    }
+
+    // Alias untuk kompatibilitas tombol sidebar lama
+    function openPhoneTransactionModal() {
+        openPhoneTradeModal();
+    }
+
+    function setPhoneTipe(tipe) {
+        document.getElementById('phoneTipe').value = tipe;
+        if (tipe === 'jual') {
+            document.getElementById('phoneBtnJual').classList.add('active');
+            document.getElementById('phoneBtnBeli').classList.remove('active');
+            document.getElementById('phoneLaba').style.color = '#16a34a';
+        } else {
+            document.getElementById('phoneBtnBeli').classList.add('active');
+            document.getElementById('phoneBtnJual').classList.remove('active');
+            document.getElementById('phoneLaba').style.color = '#dc2626';
+        }
+        hitungPhoneLaba();
+    }
+
+    function hitungPhoneLaba() {
+        var harga = parseNumberHP(document.getElementById('phoneHargaJual').value);
+        var modal = parseNumberHP(document.getElementById('phoneModalBeli').value);
+        var laba = harga - modal;
+        var el = document.getElementById('phoneLaba');
+        if (laba >= 0) {
+            el.innerText = 'Rp ' + laba.toLocaleString('id-ID');
+            el.style.color = '#16a34a';
+        } else {
+            el.innerText = 'Rp ' + (-laba).toLocaleString('id-ID');
+            el.style.color = '#dc2626';
+        }
+    }
+
+    function parseNumberHP(input) {
+        if (!input) return 0;
+        // Handle Indonesian format (dots as thousand separators)
+        var clean = input.toString().replace(/\./g, '').replace(/[^0-9,-]/g, '').replace(',', '.');
+        return parseFloat(clean) || 0;
+    }
+
+    function simpanPhoneTrade(mode) {
+        var tipe = document.getElementById('phoneTipe').value;
+        var nama = document.getElementById('phoneNama').value.trim();
+        var noHp = document.getElementById('phoneNoHp').value.trim();
+        var merk = document.getElementById('phoneMerk').value.trim();
+        var imei = document.getElementById('phoneImei').value.trim();
+        var kondisi = document.getElementById('phoneKondisi').value;
+        var garansi = document.getElementById('phoneGaransi').value;
+        var harga_jual = parseNumberHP(document.getElementById('phoneHargaJual').value);
+        var modal_beli = parseNumberHP(document.getElementById('phoneModalBeli').value);
+        var metode = document.getElementById('phoneMetode').value;
+        var catatan = document.getElementById('phoneCatatan').value.trim();
+
+        if (!nama) {
+            alert("Nama pelanggan wajib diisi!");
+            document.getElementById('phoneNama').focus();
+            return;
+        }
+        if (!merk) {
+            alert("Merk/model HP wajib diisi!");
+            document.getElementById('phoneMerk').focus();
+            return;
+        }
+
+        fetch('/api/phone', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                tipe: tipe,
+                nama_pelanggan: nama,
+                no_hp: noHp,
+                merk_model: merk,
+                imei_sn: imei,
+                kondisi: kondisi,
+                harga_jual: harga_jual,
+                modal_beli: modal_beli,
+                metode_pembayaran: metode,
+                garansi: garansi,
+                catatan: catatan
+            })
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+            if (data.success) {
+                showToast("Transaksi HP tersimpan: " + (data.trade ? data.trade.kode : ''), "success");
+                closePhoneTradeModal();
+                if (typeof loadTransactions === 'function') loadTransactions();
+                if (typeof loadServices === 'function') loadServices();
+                if (data.trade) {
+                    if (mode === 'wa') kirimWaPhoneTrade(data.trade);
+                    else cetakNotaPhoneTrade(data.trade);
+                }
+            } else {
+                showToast("Gagal: " + data.message, "error");
+            }
+        })
+        .catch(function(e) {
+            showToast("Gagal menyimpan: " + (e && e.message ? e.message : e), "error");
+        });
+    }
+
+    function closePhoneTradeModal() {
+        document.getElementById('phoneTradeModal').style.display = 'none';
+    }
+
+    function cetakNotaPhoneTrade(trade) {
+        if (!trade) return;
+        var storeName = (currentStoreProfile && currentStoreProfile.name) ? currentStoreProfile.name : 'DHANZCELL SMARTPHONE';
+        var tipeLabel = (trade.tipe === 'jual') ? 'JUAL HP' : 'BELI HP';
+        var omsetVal = (trade.tipe === 'jual') ? Number(trade.harga_jual||0) : 0;
+        var modalVal = Number(trade.modal_beli||0);
+        var labaVal = omsetVal - modalVal;
+        var paper = (typeof currentReceiptPaperSize !== 'undefined' && String(currentReceiptPaperSize) === '58') ? '58mm' : '80mm';
+        var contentW = (paper === '58mm') ? '52mm' : '74mm';
+
+        var html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Nota HP - ' + escapeHtml(String(trade.kode||'')) + '</title>' +
+            '<style>' +
+            '@page{size:' + paper + ' auto;margin:0;}' +
+            'html,body{margin:0;padding:0;height:auto;}' +
+            'body{font-family:Arial,sans-serif;font-size:11px;width:' + contentW + ';padding:2mm 2mm 3mm 2mm;box-sizing:border-box;color:#000;}' +
+            '.box{border:1px solid #000;padding:6px;margin-top:6px;}' +
+            'h1{font-size:14px;text-align:center;margin:0;line-height:1.2;}' +
+            '.sub{font-size:9px;text-align:center;margin:2px 0 6px 0;}' +
+            '.line{display:flex;justify-content:space-between;gap:6px;border-bottom:1px dashed #bbb;padding:3px 0;}' +
+            '.line span:last-child{text-align:right;word-break:break-word;}' +
+            '.total{border-top:1px solid #000;border-bottom:none;padding-top:5px;margin-top:4px;font-weight:bold;}' +
+            '.foot{margin-top:8px;font-size:9px;text-align:center;line-height:1.4;}' +
+            '@media print{html,body{height:auto!important;overflow:visible!important;}}' +
+            '</style></head><body>' +
+            '<h1>' + escapeHtml(storeName) + '</h1>' +
+            '<div class="sub">Nota Kasir Jual &amp; Beli Handphone</div>' +
+            '<div class="box">' +
+            '<div class="line"><span><b>No. Nota</b></span><span>' + escapeHtml(String(trade.kode||'-')) + '</span></div>' +
+            '<div class="line"><span><b>Tipe</b></span><span>' + tipeLabel + '</span></div>' +
+            '<div class="line"><span><b>Tanggal</b></span><span>' + escapeHtml(String(trade.tanggal||'-')) + '</span></div>' +
+            '<div class="line"><span><b>Pelanggan</b></span><span>' + escapeHtml(String(trade.nama_pelanggan||'-')) + '</span></div>' +
+            '<div class="line"><span><b>No. HP</b></span><span>' + escapeHtml(String(trade.no_hp||'-')) + '</span></div>' +
+            '<div class="line"><span><b>Unit</b></span><span>' + escapeHtml(String(trade.merk_model||'-')) + '</span></div>' +
+            '<div class="line"><span><b>IMEI/SN</b></span><span>' + escapeHtml(String(trade.imei_sn||'-')) + '</span></div>' +
+            '<div class="line"><span><b>Kondisi</b></span><span>' + escapeHtml(String(trade.kondisi||'-')) + '</span></div>' +
+            '<div class="line"><span><b>Garansi</b></span><span>' + escapeHtml(String(trade.garansi||'-')) + '</span></div>' +
+            '<div class="line"><span><b>Metode</b></span><span>' + escapeHtml(String(trade.metode_pembayaran||'-')) + '</span></div>' +
+            '<div class="line"><span><b>Harga Jual</b></span><span>Rp ' + Number(trade.harga_jual||0).toLocaleString('id-ID') + '</span></div>' +
+            '<div class="line"><span><b>Modal Beli</b></span><span>Rp ' + Number(trade.modal_beli||0).toLocaleString('id-ID') + '</span></div>' +
+            '<div class="line total"><span>Laba Bersih</span><span>Rp ' + Number(labaVal||0).toLocaleString('id-ID') + '</span></div>' +
+            '<div class="foot">Terima kasih.<br>' + escapeHtml(storeName) + '</div>' +
+            '</div></body></html>';
+
+        var win = window.open('', '', 'width=420,height=650');
+        if (!win) { showToast('Popup cetak diblokir browser. Izinkan popup lalu coba lagi.', 'error'); return; }
+        win.document.open();
+        win.document.write(html);
+        win.document.close();
+        win.focus();
+
+        var printed = false;
+        function doPrintOnce() {
+            if (printed || !win || win.closed) return;
+            printed = true;
+            try {
+                win.focus();
+                win.print();
+            } catch (e) {
+                console.error('Print nota HP error:', e);
+            }
+            // Jangan auto-close terlalu cepat (beberapa browser batal print)
+            setTimeout(function(){ try { if (win && !win.closed) win.close(); } catch(e){} }, 1200);
+        }
+
+        // Tunggu konten siap; pakai onload + fallback timeout, tapi dijaga flag printed agar hanya sekali
+        win.onload = function() { setTimeout(doPrintOnce, 250); };
+        setTimeout(doPrintOnce, 900);
+    }
+
     function addInstantSparepartChip(name) {
         var input = document.getElementById('instInputSparepartNama');
         if (!input) return;
@@ -5648,6 +6242,35 @@
         }
     }
 
+    function kirimWaPhoneTrade(trade) {
+        if (!trade) return;
+        if (!trade.no_hp) {
+            showToast('Nomor HP pelanggan kosong, tidak bisa kirim WA.', 'error');
+            return;
+        }
+        var storeName = (currentStoreProfile && currentStoreProfile.name) ? currentStoreProfile.name : 'DHANZCELL SMARTPHONE';
+        var msg = 'Halo ' + (trade.nama_pelanggan || 'Pelanggan') + ',\n\n' +
+            'Terima kasih telah melakukan transaksi di ' + storeName + '.\n' +
+            'Berikut detail nota *' + (trade.tipe === 'jual' ? 'Jual HP' : 'Beli HP') + '*:\n\n' +
+            'No. Nota: ' + trade.kode + '\n' +
+            'Tanggal: ' + trade.tanggal + '\n' +
+            'Unit: ' + trade.merk_model + '\n' +
+            'IMEI/SN: ' + (trade.imei_sn || '-') + '\n' +
+            'Kondisi: ' + (trade.kondisi || '-') + '\n' +
+            'Garansi: ' + (trade.garansi || '-') + '\n' +
+            'Harga: Rp ' + Number(trade.harga_jual||0).toLocaleString('id-ID') + '\n' +
+            'Metode: ' + (trade.metode_pembayaran || '-') + '\n\n' +
+            'Catatan: ' + (trade.catatan || '-') + '\n\n' +
+            'Terima kasih.';
+        if (typeof openWhatsAppLink === 'function') {
+            openWhatsAppLink(trade.no_hp, msg);
+        } else {
+            var phone = String(trade.no_hp || '').replace(/[^0-9]/g, '');
+            if (phone.startsWith('0')) phone = '62' + phone.slice(1);
+            window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg), '_blank');
+        }
+    }
+
     function submitInstantService(shouldPrint) {
         var id = parseInt(document.getElementById('instServiceId').value);
         if (!id) return;
@@ -5675,6 +6298,8 @@
             return;
         }
 
+        var chosenTeknisi2 = (document.getElementById('instSelectTeknisi2').value || '').trim();
+
         // Update objek lokal segera agar sinkron saat cetak nota
         var s = services.find(function(item) { return item.id === id; });
         if (s) {
@@ -5686,8 +6311,12 @@
             s.metode_pembayaran = metodeBayar;
             s.garansi = garansiVal;
             s.teknisi_nama = chosenTeknisi;
+            s.teknisi_nama_2 = chosenTeknisi2;
             if (!s.tanggal_selesai) {
                 s.tanggal_selesai = getSystemDate();
+            }
+            if (targetStatus === 'Diambil' && !s.tanggal_diambil) {
+                s.tanggal_diambil = getSystemDate();
             }
         }
 
@@ -5704,6 +6333,7 @@
                 metode_pembayaran: metodeBayar,
                 garansi: garansiVal,
                 teknisi_nama: chosenTeknisi,
+                teknisi_nama_2: chosenTeknisi2,
                 role: (currentUser ? currentUser.role : 'admin'),
                 actor: (currentUser ? (currentUser.fullname || currentUser.username) : '')
             })
@@ -5817,7 +6447,18 @@
         var filtered = services.filter(function(s) {
             // Filter Rentang Tanggal Servis
             if (dateFilterVal && dateFilterVal !== 'all') {
-                var sDate = (s.tanggal_masuk || s.created_at || '').slice(0, 10);
+                // Untuk status Diambil, pakai tanggal pengambilan (tanggal_diambil / tx tanggal) agar cocok dengan Card Hasil Servis Diambil.
+                // Untuk status Selesai, pakai tanggal_selesai. Status lain pakai tanggal_masuk.
+                var sDate = '';
+                if (s.status_servis === 'Diambil') {
+                    sDate = (typeof getServicePickedDate === 'function')
+                        ? getServicePickedDate(s)
+                        : ((s.tanggal_diambil || s.tanggal_selesai || s.tanggal_masuk || '').slice(0, 10));
+                } else if (s.status_servis === 'Selesai') {
+                    sDate = (s.tanggal_selesai || s.tanggal_masuk || s.created_at || '').slice(0, 10);
+                } else {
+                    sDate = (s.tanggal_masuk || s.created_at || '').slice(0, 10);
+                }
                 if (!sDate) return false;
 
                 var now = new Date();
@@ -5853,7 +6494,8 @@
             // Filter Servis Saya (khusus Teknisi)
             if (filterOnlyMyService || techFilterVal === '__my_service__') {
                 var st = (s.teknisi_nama || '').toLowerCase();
-                if (st !== myName && st !== myUser) return false;
+                var st2 = (s.teknisi_nama_2 || '').toLowerCase();
+                if (st !== myName && st !== myUser && st2 !== myName && st2 !== myUser) return false;
             }
 
             // Filter dropdown teknisi tertentu
@@ -5861,7 +6503,8 @@
                 if (s.teknisi_nama && s.teknisi_nama.trim() !== '' && s.teknisi_nama !== '-' && s.teknisi_nama.toLowerCase() !== 'null') return false;
             } else if (techFilterVal && techFilterVal !== '__my_service__') {
                 var stVal = (s.teknisi_nama || '').toLowerCase();
-                if (stVal !== techFilterVal) return false;
+                var stVal2 = (s.teknisi_nama_2 || '').toLowerCase();
+                if (stVal !== techFilterVal && stVal2 !== techFilterVal) return false;
             }
 
             if (currentServiceFilter !== 'Semua') {
@@ -5894,7 +6537,9 @@
         if (counterEl) counterEl.innerText = 'Total: ' + filtered.length + ' tiket';
 
         if (filtered.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; color: var(--text-muted); padding: 25px;">Tidak ada data tiket servis yang cocok.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="11" style="text-align: center; color: var(--text-muted); padding: 25px;">Tidak ada data tiket servis yang cocok.</td></tr>';
+            updateWarrantyExpiryBadge();
+            renderMasaGaransiHabisCard();
             return;
         }
 
@@ -5912,6 +6557,7 @@
             var st = s.status_servis;
             if (st === 'Instan' || s.menu_servis === 'Servis Instan') badgeClass = 'badge-instan';
             else if (st === 'Claim Garansi') badgeClass = 'badge-claim';
+            else if (st === 'Konfirmasi') badgeClass = 'badge-instan';
             else if (st === 'Sedang Dikerjakan') badgeClass = 'badge-proses';
             else if (st === 'Selesai') badgeClass = 'badge-selesai';
             else if (st === 'Diambil') badgeClass = 'badge-diambil';
@@ -5919,7 +6565,7 @@
 
             var cleanPhone = (s.no_hp || '').replace(/[^0-9]/g, '');
             if (cleanPhone.startsWith('0')) cleanPhone = '62' + cleanPhone.slice(1);
-            var waLink = cleanPhone ? '<a href="javascript:void(0)" onclick="event.stopPropagation(); openWhatsAppNotificationModal(' + s.id + ')" style="font-size: 11px; text-decoration: none; margin-left: 4px; cursor: pointer;" title="Kirim Notifikasi WhatsApp (Selesai/Masuk/Pelunasan)">💬</a>' : '';
+            var waLink = cleanPhone ? '<a href="javascript:void(0)" onclick="event.stopPropagation(); openWhatsAppNotificationModal(' + s.id + ')" style="font-size: 11px; text-decoration: none; margin-left: 4px; cursor: pointer;" title="Kirim Notifikasi WhatsApp (Selesai/Masuk/Pelunasan)"><span class="wa-icon" aria-hidden="true"></span></a>' : '';
 
             var sppInfo = '';
             if (s.sparepart_nama || (s.sparepart_biaya || 0) > 0) {
@@ -5959,7 +6605,7 @@
             if (isMitra) {
                 actionsHtml = '<button class="btn btn-sm" onclick="event.stopPropagation(); openReceiptModal(' + s.id + ')" title="Cetak Nota / Kwitansi" style="padding: 3px 10px; font-size: 11px; background: #e6f4ed; color: #107c41;">🖨️ Cetak</button>';
             } else if (isTeknisi) {
-                // Role Teknisi: status aksi HANYA tampilkan: Diproses, Selesai, Batal, Lepas Job
+                // Role Teknisi: status aksi HANYA tampilkan: Diproses, Selesai, Konfirmasi, Batal, Lepas Job
                 var takeActionBtn = '';
                 if (isUnassigned && (st === 'Baru' || st === 'Sedang Dikerjakan')) {
                     takeActionBtn = '<button class="btn btn-sm" onclick="event.stopPropagation(); assignServiceToSelf(' + s.id + ', event)" style="padding: 3px 8px; font-size: 11px; font-weight: bold; background: #7c3aed; color: #ffffff; border: none; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 2px;" title="Ambil Pengerjaan Tiket Ini">✋ Ambil Servis</button>';
@@ -5972,6 +6618,7 @@
                             '<option value="" disabled selected>⚡ Status</option>' +
                             '<option value="Sedang Dikerjakan">Diproses</option>' +
                             '<option value="Selesai">Selesai</option>' +
+                            '<option value="Konfirmasi">Konfirmasi</option>' +
                             '<option value="Batal">Batal</option>' +
                             lepasOption +
                         '</select>';
@@ -5992,12 +6639,13 @@
                         '<option value="Claim Garansi">Claim Garansi</option>' +
                         '<option value="Sedang Dikerjakan">Diproses</option>' +
                         '<option value="Selesai">Selesai</option>' +
+                        '<option value="Konfirmasi">Konfirmasi</option>' +
                         '<option value="Diambil">Diambil</option>' +
                         '<option value="Batal">Batal</option>' +
                     '</select>' +
                     '<button class="btn btn-sm btn-danger col-superadmin-btn" onclick="event.stopPropagation(); deleteServiceOrder(' + s.id + ')" title="Hapus Tiket" style="padding: 3px 8px; font-size: 11px;">🗑️</button>';
             } else {
-                // Role Admin (Kasir / Admin Toko): status aksi HANYA tampilkan: Baru, Instan, Claim Garansi, Diambil
+                // Role Admin (Kasir / Admin Toko): status aksi HANYA tampilkan: Baru, Instan, Claim Garansi, Konfirmasi, Diambil, Cancel
                 actionsHtml = 
                     '<button class="btn btn-sm" onclick="event.stopPropagation(); editServiceOrder(' + s.id + ')" title="Edit Tiket" style="padding: 3px 8px; font-size: 11px;">✏️</button>' +
                     '<button class="btn btn-sm" onclick="event.stopPropagation(); openReceiptModal(' + s.id + ')" title="Cetak Nota" style="padding: 3px 8px; font-size: 11px; background: #e6f4ed; color: #107c41;">🖨️</button>' +
@@ -6006,7 +6654,9 @@
                         '<option value="Baru">Baru</option>' +
                         '<option value="Instan">Instan</option>' +
                         '<option value="Claim Garansi">Claim Garansi</option>' +
+                        '<option value="Konfirmasi">Konfirmasi</option>' +
                         '<option value="Diambil">Diambil</option>' +
+                        '<option value="Batal">Cancel</option>' +
                     '</select>';
             }
 
@@ -6029,9 +6679,11 @@
                 '<td>' +
                     '<div><b>K:</b> ' + escapeHtml(s.keluhan) + '</div>' +
                     (s.teknisi_nama ? '<div style="font-size: 11px; color: #7c3aed; font-weight: 600; margin-top: 1px;">👨‍🔧 Teknisi: ' + escapeHtml(s.teknisi_nama) + '</div>' : '') +
+                    (s.teknisi_nama_2 ? '<div style="font-size: 11px; color: #283593; font-weight: 600; margin-top: 1px;">👨‍🔧 Pendamping: ' + escapeHtml(s.teknisi_nama_2) + '</div>' : '') +
                     (s.catatan_teknisi ? '<div style="font-size: 11px; color: #166534; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 4px; padding: 2px 6px; margin-top: 3px;"><b>📝 Catatan:</b> ' + escapeHtml(s.catatan_teknisi) + '</div>' : '') +
                     sppInfo +
                 '</td>' +
+                '<td style="vertical-align: top; min-width: 150px;">' + buildWarrantyInfoHtml(s, true) + '</td>' +
                 '<td class="text-right" style="font-weight: bold;">' + biayaStr + '</td>' +
                 '<td style="text-align: center;">' +
                     '<span class="badge-status ' + badgeClass + '"' + badgeOnClick + '>' + escapeHtml(s.status_servis) + '</span>' +
@@ -6044,6 +6696,9 @@
 
             tbody.appendChild(tr);
         });
+
+        updateWarrantyExpiryBadge();
+        renderMasaGaransiHabisCard();
 
         var isSuperadmin = currentUser && currentUser.role === 'superadmin';
         var saBtns = tbody.querySelectorAll('.col-superadmin-btn');
@@ -6253,20 +6908,27 @@
         var grandJasa = 0;
         var grandOmset = 0;
 
-        list.forEach(function(s) {
-            var tName = (s.teknisi_nama || '').trim() || '⚠️ Tanpa Teknisi';
-            if (!techStats[tName]) {
-                techStats[tName] = {
-                    total: 0,
-                    selesai: 0,
-                    proses: 0,
-                    baru: 0,
-                    spp: 0,
-                    jasa: 0,
-                    omset: 0
-                };
+        // Aturan pembagian bagi hasil 2 teknisi: default 50:50 (bisa diatur via settings shareTeknisiPendamping)
+        var sharePendampingSetting = 0.5;
+        try {
+            var _st = (typeof allSettingsCache !== 'undefined' && allSettingsCache) ? allSettingsCache : (document.getElementById('rekapAllSettings') ? JSON.parse(document.getElementById('rekapAllSettings').value || '{}') : {});
+            if (_st && _st.shareTeknisiPendamping !== undefined && _st.shareTeknisiPendamping !== null) {
+                sharePendampingSetting = Math.max(0, Math.min(100, parseFloat(_st.shareTeknisiPendamping) || 50)) / 100;
             }
+        } catch (e) {}
 
+        // Helper: ambil daftar teknisi yang valid (tidak termasuk "Toko / Tanpa Teknisi")
+        function getAssignedTechs(s) {
+            var t1 = (s.teknisi_nama || '').trim();
+            var t2 = (s.teknisi_nama_2 || '').trim();
+            var out = [];
+            if (t1 && t1 !== '-' && t1.toLowerCase() !== 'null' && t1.toLowerCase() !== 'toko / tanpa teknisi') out.push(t1);
+            if (t2 && t2 !== '-' && t2.toLowerCase() !== 'null' && t2.toLowerCase() !== 'toko / tanpa teknisi' && out.indexOf(t2) === -1) out.push(t2);
+            if (out.length === 0) out.push('⚠️ Tanpa Teknisi');
+            return out;
+        }
+
+        list.forEach(function(s) {
             var st = s.status_servis;
             var isSelesai = (st === 'Selesai' || st === 'Diambil');
             var isProses = (st === 'Sedang Dikerjakan' || st === 'Instan');
@@ -6277,21 +6939,52 @@
             var jasaBiaya = isSelesai ? Math.max(0, finalBiaya - sppBiaya) : 0;
             var omsetBiaya = isSelesai ? finalBiaya : 0;
 
-            techStats[tName].total++;
-            if (isSelesai) {
-                techStats[tName].selesai++;
-                grandSelesai++;
-            }
-            if (isProses) techStats[tName].proses++;
-            if (isBaru) techStats[tName].baru++;
+            var techs = getAssignedTechs(s);
+            var n = techs.length;
 
-            techStats[tName].spp += sppBiaya;
-            techStats[tName].jasa += jasaBiaya;
-            techStats[tName].omset += omsetBiaya;
+            // Pembagian bagi hasil: utama (teknisi_nama) vs pendamping (teknisi_nama_2)
+            // Default 50:50, bisa diubah via settings shareTeknisiPendamping (persen untuk pendamping)
+            var sharePct = sharePendampingSetting; // 0..1, bagian untuk teknisi pendamping
+            var shareMain = 1;
+            var sharePendampingTech = 0;
+            if (n >= 2) {
+                shareMain = Math.max(0, Math.min(1, 1 - sharePct));
+                sharePendampingTech = Math.max(0, Math.min(1, sharePct));
+            } else if (n === 1) {
+                shareMain = 1;
+                sharePendampingTech = 0;
+            }
 
             grandSpp += sppBiaya;
             grandJasa += jasaBiaya;
             grandOmset += omsetBiaya;
+            if (isSelesai) grandSelesai++;
+
+            techs.forEach(function(tName, idx) {
+                var share = (n === 1) ? 1 : (idx === 0 ? shareMain : sharePendampingTech);
+                if (!techStats[tName]) {
+                    techStats[tName] = {
+                        total: 0,
+                        selesai: 0,
+                        proses: 0,
+                        baru: 0,
+                        spp: 0,
+                        jasa: 0,
+                        omset: 0
+                    };
+                }
+
+                techStats[tName].total++;
+                if (isSelesai) {
+                    techStats[tName].selesai++;
+                }
+                if (isProses) techStats[tName].proses++;
+                if (isBaru) techStats[tName].baru++;
+
+                techStats[tName].spp += sppBiaya * share;
+                techStats[tName].jasa += jasaBiaya * share;
+                techStats[tName].omset += omsetBiaya * share;
+            });
         });
 
         // Update KPI Cards
@@ -6402,7 +7095,7 @@
                         '<td><span style="font-family: monospace; font-weight: bold; color: var(--accent-color);">' + escapeHtml(s.kode_servis || ('#' + s.id)) + '</span></td>' +
                         '<td style="font-size: 11px; white-space: nowrap;">' + escapeHtml(s.tanggal_selesai || s.tanggal_masuk || '-') + '</td>' +
                         '<td><b>' + escapeHtml(s.nama_pelanggan) + '</b><br><small style="color: var(--text-muted);">' + escapeHtml(s.merk_model || '-') + '</small></td>' +
-                        '<td><span style="color: #7c3aed; font-weight: 500;">' + escapeHtml(s.teknisi_nama || '-') + '</span></td>' +
+                        '<td><span style="color: #7c3aed; font-weight: 500;">' + escapeHtml(s.teknisi_nama || '-') + (s.teknisi_nama_2 ? ' <span style="color:#283593;">+' + escapeHtml(s.teknisi_nama_2) + '</span>' : '') + '</span></td>' +
                         '<td><span style="font-weight: 600; color: #b91c1c;">🔧 ' + escapeHtml(s.sparepart_nama || 'Komponen Part') + '</span></td>' +
                         '<td style="text-align: right; font-weight: bold; color: #dc2626;">Rp ' + sppVal.toLocaleString('id-ID') + '</td>' +
                         '<td style="text-align: center;"><span class="badge-status badge-' + (s.status_servis || 'baru').toLowerCase() + '">' + escapeHtml(s.status_servis) + '</span></td>' +
@@ -6445,24 +7138,52 @@
 
         var techStats = {};
         var grandTotal = list.length, grandSelesai = 0, grandSpp = 0, grandJasa = 0, grandOmset = 0;
+
+        // Aturan pembagian bagi hasil 2 teknisi (default 50:50, dari settings shareTeknisiPendamping)
+        var sharePendampingSetting = 0.5;
+        try {
+            var _stx = (typeof allSettingsCache !== 'undefined' && allSettingsCache) ? allSettingsCache : (document.getElementById('rekapAllSettings') ? JSON.parse(document.getElementById('rekapAllSettings').value || '{}') : {});
+            if (_stx && _stx.shareTeknisiPendamping !== undefined && _stx.shareTeknisiPendamping !== null) {
+                sharePendampingSetting = Math.max(0, Math.min(100, parseFloat(_stx.shareTeknisiPendamping) || 50)) / 100;
+            }
+        } catch (e) {}
+
+        function getAssignedTechsX(s) {
+            var t1 = (s.teknisi_nama || '').trim();
+            var t2 = (s.teknisi_nama_2 || '').trim();
+            var out = [];
+            if (t1 && t1 !== '-' && t1.toLowerCase() !== 'null' && t1.toLowerCase() !== 'toko / tanpa teknisi') out.push(t1);
+            if (t2 && t2 !== '-' && t2.toLowerCase() !== 'null' && t2.toLowerCase() !== 'toko / tanpa teknisi' && out.indexOf(t2) === -1) out.push(t2);
+            if (out.length === 0) out.push('⚠️ Tanpa Teknisi');
+            return out;
+        }
+
         list.forEach(function(s) {
-            var t = (s.teknisi_nama || '').trim() || 'Tanpa Teknisi';
-            if (!techStats[t]) techStats[t] = { total: 0, selesai: 0, proses: 0, spp: 0, jasa: 0, omset: 0 };
             var isS = (s.status_servis === 'Selesai' || s.status_servis === 'Diambil');
             var fin = (s.biaya_akhir !== undefined && s.biaya_akhir !== null && s.biaya_akhir > 0) ? s.biaya_akhir : (s.estimasi_biaya || 0);
             var sppB = Number(s.sparepart_biaya || 0);
             var jasB = isS ? Math.max(0, fin - sppB) : 0;
             var omsB = isS ? fin : 0;
 
-            techStats[t].total++;
-            if (isS) { techStats[t].selesai++; grandSelesai++; }
-            else { techStats[t].proses++; }
-            techStats[t].spp += sppB;
-            techStats[t].jasa += jasB;
-            techStats[t].omset += omsB;
+            var techs = getAssignedTechsX(s);
+            var n = techs.length;
+            var shareMain = 1, sharePend = 0;
+            if (n >= 2) { shareMain = Math.max(0, 1 - sharePendampingSetting); sharePend = Math.max(0, Math.min(1, sharePendampingSetting)); }
+
+            if (isS) grandSelesai++;
             grandSpp += sppB;
             grandJasa += jasB;
             grandOmset += omsB;
+
+            techs.forEach(function(t, idx) {
+                if (!techStats[t]) techStats[t] = { total: 0, selesai: 0, proses: 0, spp: 0, jasa: 0, omset: 0 };
+                var share = (n === 1) ? 1 : (idx === 0 ? shareMain : sharePend);
+                techStats[t].total++;
+                if (isS) techStats[t].selesai++; else techStats[t].proses++;
+                techStats[t].spp += sppB * share;
+                techStats[t].jasa += jasB * share;
+                techStats[t].omset += omsB * share;
+            });
         });
 
         var no = 1;
@@ -6527,7 +7248,7 @@
             html += '<td>' + escapeHtml(s.tanggal_selesai || s.tanggal_masuk || '-') + '</td>';
             html += '<td>' + escapeHtml(s.nama_pelanggan || '') + '</td>';
             html += '<td>' + escapeHtml(s.merk_model || '') + '</td>';
-            html += '<td>' + escapeHtml(s.teknisi_nama || '-') + '</td>';
+            html += '<td>' + escapeHtml(s.teknisi_nama || '-') + (s.teknisi_nama_2 ? ' • <span style="color:#283593; font-size:90%;">+' + escapeHtml(s.teknisi_nama_2) + '</span>' : '') + '</td>';
             html += '<td>' + escapeHtml(s.sparepart_nama || '') + '</td>';
             html += '<td class="text-right">' + Number(s.sparepart_biaya || 0) + '</td>';
             html += '<td class="text-center">' + escapeHtml(s.status_servis || '') + '</td>';
@@ -6608,7 +7329,7 @@
             html += '<td>' + escapeHtml(s.passcode || '') + '</td>';
             html += '<td>' + escapeHtml(s.menu_servis || '') + '</td>';
             html += '<td>' + escapeHtml(s.keluhan || '') + '</td>';
-            html += '<td>' + escapeHtml(s.teknisi_nama || '-') + '</td>';
+            html += '<td>' + escapeHtml(s.teknisi_nama || '-') + (s.teknisi_nama_2 ? ' • +' + escapeHtml(s.teknisi_nama_2) : '') + '</td>';
             html += '<td>' + escapeHtml(s.mitra_nama || '-') + '</td>';
             html += '<td>' + escapeHtml(s.status_servis || '') + '</td>';
             html += '<td>' + escapeHtml(s.sparepart_nama || '-') + '</td>';
@@ -6807,6 +7528,280 @@
         }
     }
 
+    function parseWarrantyDays(garansiText) {
+        var text = String(garansiText || '').trim().toLowerCase();
+        if (!text || text.indexOf('non-garansi') !== -1 || text.indexOf('tanpa garansi') !== -1) return null;
+        var match = text.match(/(\d+)\s*(hari|minggu|bulan|tahun)/);
+        if (!match) return null;
+        var days = parseInt(match[1], 10);
+        if (match[2] === 'minggu') days *= 7;
+        else if (match[2] === 'bulan') days *= 30;
+        else if (match[2] === 'tahun') days *= 365;
+        return days;
+    }
+
+    function getWarrantyInfo(s) {
+        var label = String((s && s.garansi) || '7 Hari').trim() || '7 Hari';
+        var info = { label: label, detail: label, color: 'var(--text-muted)', daysLeft: null, expired: false, hasExpiry: false };
+        var days = parseWarrantyDays(label);
+        if (days === null) {
+            info.color = '#dc2626';
+            return info;
+        }
+        var parts = String((s && s.tanggal_selesai) || '').slice(0, 10).split('-');
+        if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return info;
+        var start = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+        if (isNaN(start.getTime())) return info;
+        var expiry = new Date(start.getFullYear(), start.getMonth(), start.getDate() + days);
+        var now = new Date();
+        var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        var diff = Math.round((expiry - today) / 86400000);
+        info.hasExpiry = true;
+        info.daysLeft = diff;
+        info.expired = diff < 0;
+        if (diff < 0) {
+            info.detail = label + ' (lewat ' + Math.abs(diff) + ' hari)';
+            info.color = '#dc2626';
+        } else if (diff === 0) {
+            info.detail = label + ' (habis hari ini)';
+            info.color = '#b45309';
+        } else {
+            info.detail = label + ' (sisa ' + diff + ' hari)';
+            info.color = '#107c41';
+        }
+        return info;
+    }
+
+    function getWarrantyExpiringTodayServices() {
+        return (services || []).filter(function(s) {
+            var info = getWarrantyInfo(s);
+            var alreadyConfirmed = !!(s.garansi_followup_at && String(s.garansi_followup_at).trim());
+            return info.daysLeft === 0 && !alreadyConfirmed;
+        }).sort(function(a, b) {
+            return (b.id || 0) - (a.id || 0);
+        });
+    }
+
+    function updateWarrantyExpiryBadge() {
+        var badge = document.getElementById('badgeGaransiHabisHariIni');
+        var total = getWarrantyExpiringTodayServices().length;
+        if (badge) {
+            badge.innerText = total;
+            badge.title = 'Klik untuk lihat ' + total + ' tiket yang masa garansinya habis hari ini';
+            badge.style.background = total > 0 ? '#fee2e2' : '#e2e3e5';
+            badge.style.color = total > 0 ? '#dc2626' : '#383d41';
+        }
+
+        var sideBadge = document.getElementById('adminGaransiHabisBadge');
+        if (sideBadge) {
+            sideBadge.innerText = total;
+            sideBadge.style.display = total > 0 ? 'inline-block' : 'none';
+            sideBadge.title = total + ' tiket garansi habis hari ini (klik menu untuk buka)';
+        }
+    }
+
+    function handleWarrantyBadgeClick(ev) {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        var matched = getWarrantyExpiringTodayServices();
+        if (!matched.length) {
+            showToast('Tidak ada tiket yang masa garansinya habis hari ini.', 'info');
+            return;
+        }
+
+        // Admin: buka section Masa Garansi Habis agar daftar aksinya terlihat
+        if (currentUser && currentUser.role === 'admin' && typeof goToAdminServiceSection === 'function') {
+            goToAdminServiceSection('garansi', { scroll: false });
+        } else if (typeof switchMainDashboard === 'function' && currentMainDashboard !== 'servis') {
+            switchMainDashboard('servis');
+        }
+
+        if (matched.length === 1) {
+            openServiceDetailModal(matched[0].id);
+            return;
+        }
+
+        // Beberapa tiket: tampilkan kartu garansi habis dan scroll ke baris pertama
+        var targetId = 'warrantyRow_' + matched[0].id;
+        setTimeout(function() {
+            var card = document.getElementById('cardMasaGaransiHabis');
+            if (card && card.style.display !== 'none') {
+                card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            var row = document.getElementById(targetId);
+            if (row) {
+                row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                row.style.transition = 'background-color 0.3s ease';
+                var prev = row.style.backgroundColor;
+                row.style.backgroundColor = 'rgba(220, 38, 38, 0.12)';
+                setTimeout(function() { row.style.backgroundColor = prev || ''; }, 1400);
+            }
+            showToast('Ada ' + matched.length + ' tiket garansi habis hari ini. Pilih tiket untuk tindak lanjut.', 'warning');
+        }, 220);
+    }
+
+    function renderMasaGaransiHabisCard() {
+        var card = document.getElementById('cardMasaGaransiHabis');
+        if (!card) return;
+        var isAdminOnly = !!(currentUser && currentUser.role === 'admin');
+        var shouldShow = isAdminOnly && (!currentAdminServiceSection || currentAdminServiceSection === 'garansi');
+        card.style.display = shouldShow ? 'block' : 'none';
+        if (!isAdminOnly) return;
+
+        var now = new Date();
+        var lblTgl = document.getElementById('labelMasaGaransiHabisTgl');
+        if (lblTgl) lblTgl.innerText = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+
+        var matched = getWarrantyExpiringTodayServices();
+
+        var badge = document.getElementById('badgeMasaGaransiHabis');
+        if (badge) {
+            badge.innerText = matched.length + ' tiket';
+            badge.style.background = matched.length > 0 ? '#dc2626' : '#e2e3e5';
+            badge.style.color = matched.length > 0 ? '#ffffff' : '#383d41';
+        }
+
+        var tbody = document.getElementById('masaGaransiHabisBody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        if (!matched.length) {
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 14px;">Tidak ada riwayat servis yang masa garansinya habis hari ini.</td></tr>';
+            return;
+        }
+
+        matched.forEach(function(s, i) {
+            var tr = document.createElement('tr');
+            tr.id = 'warrantyRow_' + s.id;
+            tr.style.cursor = 'pointer';
+            tr.title = 'Klik untuk buka detail tiket servis';
+            tr.onclick = function() { openServiceDetailModal(s.id); };
+            var unit = [s.jenis_perangkat, s.merk_model].filter(Boolean).join(' ');
+            var confirmBtn = '<button type="button" class="btn btn-sm" onclick="event.stopPropagation(); confirmWarrantyFollowup(' + s.id + ')" title="Kirim konfirmasi garansi ke pelanggan" style="padding: 2px 8px; font-size: 10px; background: #2563eb; color: #fff; border: none; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;">✅ Kirim Konfirmasi</button>';
+            tr.innerHTML =
+                '<td>' + (i + 1) + '</td>' +
+                '<td><b>' + escapeHtml(s.kode_servis || ('#' + s.id)) + '</b></td>' +
+                '<td>' + escapeHtml(s.nama_pelanggan || '-') + '<div style="font-size: 10px; color: var(--text-muted);">' + escapeHtml(s.no_hp || '') + '</div></td>' +
+                '<td>' + escapeHtml(unit || '-') + '</td>' +
+                '<td>' + escapeHtml(String(s.tanggal_selesai || '-').slice(0, 10)) + '</td>' +
+                '<td style="color: #dc2626; font-weight: 700;">' + escapeHtml(getWarrantyInfo(s).detail) + '</td>' +
+                '<td>' + escapeHtml(s.status_servis || '-') + '</td>' +
+                '<td style="text-align: center;">' + confirmBtn + '</td>';
+            tbody.appendChild(tr);
+        });
+    }
+
+    function buildWarrantyInfoHtml(s, compact) {
+        if (!s) return '';
+        var info = getWarrantyInfo(s);
+        var fontSize = compact ? '10.5px' : '12.5px';
+        var waButton = '';
+        if (s.no_hp && String(s.no_hp).trim()) {
+            waButton = '<button type="button" class="btn btn-sm" onclick="event.stopPropagation(); askWarrantyCheckViaWA(' + s.id + ')" title="Kirim WA tanya kondisi unit ke pelanggan" style="margin-left:6px; padding:1px 6px; font-size:10px; background:#25D366; color:#fff; border:none; border-radius:4px; display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><span class="wa-icon on-green" aria-hidden="true"></span>' + (compact ? '' : ' Tanya WA') + '</button>';
+        }
+        return '<div style="font-size:' + fontSize + '; margin-top:3px; color:' + info.color + '; font-weight:600;">Masa Garansi: ' + escapeHtml(info.detail) + waButton + '</div>';
+    }
+
+    async function markWarrantyFollowupConfirmed(id, silent) {
+        var s = services.find(function(item) { return item.id === id; });
+        if (!s) return false;
+        try {
+            var res = await fetch('/api/services/garansi-followup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    id: id,
+                    role: currentUser ? currentUser.role : '',
+                    username: currentUser ? (currentUser.username || '') : ''
+                })
+            });
+            var rawText = await res.text();
+            var data = {};
+            try {
+                data = rawText ? JSON.parse(rawText) : {};
+            } catch (parseErr) {
+                throw new Error((rawText && rawText.trim()) ? rawText.trim().slice(0, 180) : ('Respons server tidak valid (HTTP ' + res.status + ')'));
+            }
+            if (!res.ok || data.status !== 'success') {
+                if (!silent) showToast('Gagal menandai konfirmasi: ' + (data.message || ('HTTP ' + res.status)), 'error');
+                return false;
+            }
+            s.garansi_followup_at = data.garansi_followup_at || new Date().toISOString();
+            updateWarrantyExpiryBadge();
+            renderMasaGaransiHabisCard();
+            renderServiceTable();
+            if (!silent) showToast('Tiket ditandai sudah dikonfirmasi. Daftar garansi diperbarui.', 'success');
+            return true;
+        } catch (e) {
+            if (!silent) showToast('Gagal menandai konfirmasi: ' + (e && e.message ? e.message : e), 'error');
+            return false;
+        }
+    }
+
+    async function confirmWarrantyFollowup(id) {
+        var s = services.find(function(item) { return item.id === id; });
+        if (!s) return;
+        if (!currentUser || currentUser.role !== 'admin') {
+            showToast('Hanya Admin yang dapat menandai konfirmasi garansi.', 'warning');
+            return;
+        }
+        if (s.garansi_followup_at && String(s.garansi_followup_at).trim()) {
+            showToast('Tiket ini sudah ditandai sudah dikonfirmasi.', 'info');
+            updateWarrantyExpiryBadge();
+            renderMasaGaransiHabisCard();
+            renderServiceTable();
+            return;
+        }
+
+        var cleanPhone = String(s.no_hp || '').replace(/[^0-9]/g, '');
+        if (!cleanPhone) {
+            var ok = confirm('nomer whatsapp tidak ada ,apakah anda ingin tetap menandai bahwa sudah di konfirmasi?');
+            if (!ok) return;
+            await markWarrantyFollowupConfirmed(id, false);
+            return;
+        }
+
+        // Ada nomor WA: lanjut kirim konfirmasi via WA lalu tandai sudah dikonfirmasi
+        var info = getWarrantyInfo(s);
+        var storeName = (currentStoreProfile && currentStoreProfile.name) ? currentStoreProfile.name : 'DHANZCELL SMARTPHONE';
+        var text = 'Halo Kak *' + (s.nama_pelanggan || '-') + '*,\n\n' +
+            'Kami dari *' + storeName + '* ingin konfirmasi garansi untuk perangkat Anda:\n' +
+            '----------------------------------\n' +
+            '🧾 *No. Nota:* ' + (s.kode_servis || '-') + '\n' +
+            '📱 *Perangkat:* ' + (s.jenis_perangkat || '-') + ' ' + (s.merk_model || '') + '\n' +
+            '🛡️ *Masa Garansi:* ' + (info.label || '-') + '\n' +
+            '----------------------------------\n\n' +
+            'Apakah unitnya masih normal dan dipakai dengan nyaman? Kalau ada kendala sedikit pun, langsung kabari kami saja agar bisa kami bantu cek dan tindak lanjuti.\n\n' +
+            'Terima kasih 🙏';
+        openWhatsAppLink(cleanPhone, text);
+        await markWarrantyFollowupConfirmed(id, false);
+    }
+
+    function askWarrantyCheckViaWA(id) {
+        var s = services.find(function(item) { return item.id === id; });
+        if (!s) return;
+        var cleanPhone = String(s.no_hp || '').replace(/[^0-9]/g, '');
+        if (!cleanPhone) {
+            alert('Nomor WhatsApp pelanggan belum diisi pada tiket ini!');
+            return;
+        }
+        var info = getWarrantyInfo(s);
+        var storeName = (currentStoreProfile && currentStoreProfile.name) ? currentStoreProfile.name : 'DHANZCELL SMARTPHONE';
+        var unit = [s.merk_model, s.jenis_perangkat].filter(Boolean).join(' ');
+        var lines = [
+            '*CEK MASA GARANSI SERVIS*',
+            '*' + storeName.toUpperCase() + '*',
+            '',
+            'No. Tiket      : ' + (s.kode_servis || ('#' + s.id)),
+            'Unit           : ' + (unit || '-'),
+            'Masa Garansi   : ' + info.detail,
+            '',
+            'Hai Bapak/Ibu, semoga unitnya masih normal dan dipakai dengan nyaman ya.',
+            'Kalau ada kendala sedikit pun, langsung kabari kami saja — nanti kita bantu cek dan tindak lanjuti kok.',
+            '',
+            'Makasih ya, kami siap bantu kapan pun dibutuhkan 🙏'
+        ];
+        openWhatsAppLink(cleanPhone, lines.join('\n'));
+    }
+
     function openWhatsAppNotificationModal(id, defaultType) {
         var s = services.find(function(item) { return item.id === id; });
         if (!s) return;
@@ -6893,7 +7888,7 @@
         }
 
         var btn = document.getElementById('btnSendWaReceipt');
-        var originalText = btn ? btn.innerHTML : '💬 Kirim WA';
+        var originalText = btn ? btn.innerHTML : '<span class="wa-icon on-green" aria-hidden="true"></span> Kirim WA';
         if (btn) {
             btn.innerHTML = '⏳ Menyiapkan Gambar...';
             btn.disabled = true;
@@ -7443,7 +8438,7 @@
                 qrContainer.innerHTML = '';
                 if (typeof QRCode !== 'undefined') {
                     try {
-                        var qrDim = (currentReceiptPaperSize === '58') ? 50 : 58;
+                        var qrDim = (currentReceiptPaperSize === '58') ? 42 : 48;
                         new QRCode(qrContainer, {
                             text: trackingUrl,
                             width: qrDim,
@@ -7679,7 +8674,9 @@
                 status_servis: 'Diambil',
                 biaya_akhir: akhir,
                 status_pembayaran: statusBayar,
-                garansi: garansiVal
+                garansi: garansiVal,
+                role: (currentUser ? currentUser.role : 'admin'),
+                actor: (currentUser ? (currentUser.fullname || currentUser.username) : '')
             })
         })
         .then(function(res) { return res.json(); })
@@ -7690,8 +8687,11 @@
                 activeReceiptService.status_pembayaran = statusBayar;
                 activeReceiptService.status_servis = 'Diambil';
                 activeReceiptService.garansi = garansiVal;
+                if (!activeReceiptService.tanggal_selesai) activeReceiptService.tanggal_selesai = getSystemDate();
+                if (!activeReceiptService.tanggal_diambil) activeReceiptService.tanggal_diambil = getSystemDate();
                 populateReceipt(activeReceiptService);
                 loadServices();
+                loadTransactions();
             } else {
                 alert("Gagal menyimpan pelunasan: " + data.message);
             }
@@ -8128,13 +9128,15 @@
         doc.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Cetak</title>');
 
         // Inisialisasi CSS Internal Lengkap untuk Keandalan 100% Seluruh Model Browser Tanpa Ketergantungan Eksternal
-        widthMm = widthMm || ((elementId === 'receiptPrintArea') ? ((currentReceiptPaperSize === '58') ? 58 : 80) : 40);
-        heightMm = heightMm || ((elementId === 'receiptPrintArea') ? 100 : 30);
+        var isReceiptDoc = (elementId === 'receiptPrintArea');
+        widthMm = widthMm || (isReceiptDoc ? ((currentReceiptPaperSize === '58') ? 58 : 80) : 40);
+        // Untuk nota servis gunakan tinggi auto agar tidak memicu halaman kosong ke-2
+        var pageSizeCss = isReceiptDoc ? (widthMm + 'mm auto') : (widthMm + 'mm ' + (heightMm || 30) + 'mm');
 
         doc.write('<style>');
         doc.write('* { box-sizing: border-box !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }');
-        doc.write('@page { size: ' + widthMm + 'mm ' + heightMm + 'mm; margin: 0 !important; }');
-        doc.write('html, body { margin: 0 !important; padding: 0 !important; width: 100% !important; height: auto !important; min-height: 0 !important; background: #ffffff !important; color: #000000 !important; overflow: hidden !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif !important; }');
+        doc.write('@page { size: ' + pageSizeCss + '; margin: 0 !important; }');
+        doc.write('html, body { margin: 0 !important; padding: 0 !important; width: 100% !important; height: auto !important; min-height: 0 !important; background: #ffffff !important; color: #000000 !important; overflow: visible !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif !important; }');
         doc.write('body { display: flex !important; justify-content: flex-start !important; align-items: flex-start !important; margin: 0 !important; padding: 0 !important; }');
 
         // Rules Nota 58mm & 80mm (Sederhana, Rata Kiri, Teks Hitam Pekat, Pas Printhead 72mm, Cukup 1 Label)
@@ -8144,7 +9146,8 @@
         var rFontSize = is58 ? '7.5px' : '8.5px';
         var rTitleSize = is58 ? '11.5px' : '13.5px';
 
-        doc.write('.receipt-paper-58, .receipt-paper-80100, #receiptPrintArea { width: ' + receiptWidthCss + ' !important; max-width: ' + receiptMaxWidthCss + ' !important; max-height: 98mm !important; margin: 0 !important; margin-left: 5mm !important; margin-top: 0 !important; padding: 0mm 1.5mm 1.5mm 0mm !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif !important; color: #000000 !important; background: #ffffff !important; border: none !important; box-shadow: none !important; box-sizing: border-box !important; font-size: ' + rFontSize + ' !important; line-height: 1.25 !important; overflow: hidden !important; page-break-after: avoid !important; break-after: avoid !important; page-break-inside: avoid !important; break-inside: avoid !important; text-align: left !important; }');
+        // Hindari max-height/overflow hidden agar tidak terpotong lalu jadi halaman ke-2
+        doc.write('.receipt-paper-58, .receipt-paper-80100, #receiptPrintArea { width: ' + receiptWidthCss + ' !important; max-width: ' + receiptMaxWidthCss + ' !important; height: auto !important; max-height: none !important; margin: 0 !important; margin-left: 3mm !important; margin-top: 0 !important; padding: 0mm 1mm 1.5mm 0mm !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif !important; color: #000000 !important; background: #ffffff !important; border: none !important; box-shadow: none !important; box-sizing: border-box !important; font-size: ' + rFontSize + ' !important; line-height: 1.2 !important; overflow: visible !important; page-break-after: auto !important; break-after: auto !important; page-break-inside: avoid !important; break-inside: avoid !important; text-align: left !important; }');
         
         // 1. Header Kop Toko - Mentok Atas & Kiri
         doc.write('.receipt-header { text-align: left !important; margin-top: 0 !important; padding-top: 0 !important; margin-bottom: 2.5px !important; padding-bottom: 2px !important; border-bottom: 1.5px solid #000000 !important; }');
@@ -8185,12 +9188,12 @@
         doc.write('.sig-title { font-size: 7.2px !important; font-weight: 600 !important; color: #000000 !important; }');
         doc.write('.sig-line { border-bottom: 1px solid #000000 !important; height: 11px !important; margin-bottom: 2px !important; }');
         doc.write('.sig-name { font-size: 7px !important; font-weight: 700 !important; color: #000000 !important; }');
-        doc.write('.footer-right { flex: 0.85 !important; text-align: center !important; border-left: none !important; padding-left: 0 !important; }');
-        doc.write('.receipt-tracking-box { text-align: center !important; margin: 0 !important; padding: 0 !important; border: none !important; }');
+        doc.write('.footer-right { flex: 0 0 20mm !important; max-width: 20mm !important; text-align: center !important; border-left: none !important; padding-left: 0 !important; margin-left: 1mm !important; }');
+        doc.write('.receipt-tracking-box { text-align: center !important; margin: 0 !important; padding: 0 !important; border: none !important; width: 20mm !important; max-width: 20mm !important; overflow: hidden !important; }');
         doc.write('.tracking-title { display: none !important; }');
-        doc.write('#rQrCodeContainer { margin: 0 !important; padding: 0 !important; text-align: center !important; }');
-        doc.write('#rQrCodeContainer canvas, #rQrCodeContainer img { display: block !important; margin: 0 auto !important; margin-top: 0px !important; padding: 0 !important; image-rendering: pixelated !important; max-width: 58px !important; max-height: 58px !important; }');
-        doc.write('.tracking-url { font-size: 5.6px !important; font-family: monospace !important; font-weight: 700 !important; color: #000000 !important; margin-top: 1px !important; word-break: break-all !important; max-width: 82px !important; margin-left: auto !important; margin-right: auto !important; line-height: 1.1 !important; }');
+        doc.write('#rQrCodeContainer { margin: 0 !important; padding: 0 !important; text-align: center !important; width: 20mm !important; max-width: 20mm !important; }');
+        doc.write('#rQrCodeContainer canvas, #rQrCodeContainer img { display: block !important; margin: 0 auto !important; margin-top: 0px !important; padding: 0 !important; image-rendering: pixelated !important; width: 16mm !important; height: 16mm !important; max-width: 16mm !important; max-height: 16mm !important; }');
+        doc.write('.tracking-url { font-size: 5px !important; font-family: monospace !important; font-weight: 700 !important; color: #000000 !important; margin-top: 1px !important; word-break: break-all !important; max-width: 20mm !important; margin-left: auto !important; margin-right: auto !important; line-height: 1.1 !important; overflow-wrap: anywhere !important; }');
 
         // Rules Label Stiker Identitas Murni (40x20mm / 40x30mm)
         doc.write('.label-paper { background: #ffffff !important; color: #000000 !important; margin: 0 !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif !important; border: none !important; box-shadow: none !important; box-sizing: border-box !important; overflow: hidden !important; text-align: left !important; padding: 2mm 0 0 5mm !important; }');
@@ -8585,10 +9588,10 @@
         var rSelG = document.getElementById('rSelectGaransi');
         if (rSelG) sCopy.garansi = rSelG.value;
 
-        // Cetak Nota lewat Windows
+        // Cetak Nota: isolasi iframe agar hanya nota yang tercetak (bukan seluruh halaman)
         var w = (currentReceiptPaperSize === '58') ? 58 : 80;
         var h = 100;
-        printViaBrowser('print-mode-receipt', w, h);
+        printElementDirectly('receiptPrintArea', w, h, null, 'print-mode-receipt');
     }
 
     function printLabelOnly() {
@@ -8598,8 +9601,8 @@
         var h = parseInt(sizeParts[1]) || 20;
         var mode = 'print-mode-label-' + (currentLabelSize || '40x20').replace('x', '');
 
-        // Cetak Label Stiker lewat Windows (40x20mm - 5 Baris Identitas Murni)
-        printViaBrowser(mode, w, h);
+        // Cetak Label: isolasi iframe agar hanya label yang tercetak (bukan seluruh halaman)
+        printElementDirectly('labelPrintArea', w, h, null, mode);
     }
 
     async function printReceiptAndLabel() {
@@ -9123,6 +10126,7 @@
             .then(function(data) {
                 if (data.success && data.settings) {
                     var s = data.settings;
+                    window.allSettingsCache = s;
                     if (s.is_opp_locked === 'true') {
                         var oppVal = parseNumber(s.locked_opp_value);
                         document.getElementById('inputOpp').value = oppVal.toLocaleString('id-ID');
@@ -10243,9 +11247,17 @@
         sessionStorage.removeItem('autocash_superadmin_view');
         currentUser = null;
         var appCont = document.getElementById('appContainer');
-        if (appCont) appCont.classList.remove('superadmin-mode');
+        if (appCont) {
+            appCont.classList.remove('superadmin-mode');
+            appCont.classList.remove('admin-mode');
+        }
         var saSidebar = document.getElementById('superadminSidebar');
         if (saSidebar) saSidebar.style.display = 'none';
+        var adminSidebarLogout = document.getElementById('adminSidebar');
+        if (adminSidebarLogout) {
+            adminSidebarLogout.style.display = 'none';
+            adminSidebarLogout.classList.remove('sidebar-collapsed');
+        }
         document.getElementById('loginModal').style.display = 'flex';
         document.getElementById('appContainer').style.opacity = '0';
         document.getElementById('appContainer').style.pointerEvents = 'none';
@@ -10420,9 +11432,24 @@
     // CARD HASIL SERVIS HARI INI (KHUSUS ROLE ADMIN)
     // ========================================================
 
+    function getServicePickedDate(s) {
+        if (!s) return '';
+        var picked = (s.tanggal_diambil || '').slice(0, 10);
+        if (picked) return picked;
+        // Fallback aman untuk tiket lama sebelum kolom tanggal_diambil ditambahkan:
+        // cek tanggal transaksi pembukuan yang tertaut ke service_id ini (tidak terpengaruh edit garansi)
+        if (typeof transactions !== 'undefined' && Array.isArray(transactions)) {
+            var txMatch = transactions.find(function(t) { return t.service_id == s.id && t.tanggal; });
+            if (txMatch && txMatch.tanggal) {
+                return String(txMatch.tanggal).slice(0, 10);
+            }
+        }
+        return (s.tanggal_selesai || s.tanggal_masuk || '').slice(0, 10);
+    }
+
     function getTechCommissionPercent(techName) {
         var normT = (techName || '').trim().toLowerCase();
-        if (!normT || normT === 'tanpa teknisi' || normT === '⚠️ tanpa teknisi') return 0;
+        if (!normT || normT === '-' || normT === 'null' || normT === 'tanpa teknisi' || normT === '⚠️ tanpa teknisi' || normT === 'toko / tanpa teknisi') return 0;
         if (typeof allUsersCache !== 'undefined' && Array.isArray(allUsersCache)) {
             var uObj = allUsersCache.find(function(u) {
                 var uFull = (u.fullname || '').trim().toLowerCase();
@@ -10451,10 +11478,12 @@
         }
         if (Array.isArray(services)) {
             services.forEach(function(s) {
-                var n = (s.teknisi_nama || '').trim();
-                if (n && n !== '-' && n !== 'Tanpa Teknisi' && n !== '⚠️ Tanpa Teknisi' && !techs[n]) {
-                    techs[n] = getTechCommissionPercent(n);
-                }
+                [s.teknisi_nama, s.teknisi_nama_2].forEach(function(rawN) {
+                    var n = (rawN || '').trim();
+                    if (n && n !== '-' && n.toLowerCase() !== 'null' && n !== 'Tanpa Teknisi' && n !== '⚠️ Tanpa Teknisi' && n.toLowerCase() !== 'toko / tanpa teknisi' && !techs[n]) {
+                        techs[n] = getTechCommissionPercent(n);
+                    }
+                });
             });
         }
         sel.innerHTML = '<option value="">👨‍🔧 Semua Teknisi (Akumulasi)</option>';
@@ -10483,20 +11512,43 @@
         if (lblTgl) lblTgl.innerText = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
 
         var matched = (services || []).filter(function(s) {
-            var isStatusMatch = (s.status_servis === 'Diambil') ||
-                                (s.status_pembayaran === 'LUNAS' && (s.status_servis === 'Selesai' || s.status_servis === 'Instan'));
-            if (!isStatusMatch) return false;
-            var sDate = (s.tanggal_selesai || '').slice(0, 10);
-            var uDate = (s.updated_at || '').slice(0, 10);
-            var mDate = (s.tanggal_masuk || '').slice(0, 10);
-            var isToday = (sDate === strToday) || (uDate === strToday) || (mDate === strToday && s.status_servis === 'Diambil');
-            if (!isToday) return false;
+            // Hanya tiket yang sudah berstatus Diambil
+            if ((s.status_servis || '') !== 'Diambil') return false;
+
+            // "Diambil hari ini" menggunakan tanggal_diambil (atau fallback tanggal transaksi di pembukuan)
+            var pickedDate = getServicePickedDate(s);
+            if (pickedDate !== strToday) return false;
+
             if (chosenTech) {
-                var tName = (s.teknisi_nama || '').trim().toLowerCase();
-                if (tName !== chosenTech.toLowerCase()) return false;
+                var chosen = chosenTech.toLowerCase();
+                var t1 = (s.teknisi_nama || '').trim().toLowerCase();
+                var t2 = (s.teknisi_nama_2 || '').trim().toLowerCase();
+                if (t1 !== chosen && t2 !== chosen) return false;
             }
             return true;
         });
+
+        var sharePendampingSetting = 0.5;
+        try {
+            var _stAdmin = (typeof allSettingsCache !== 'undefined' && allSettingsCache) ? allSettingsCache : null;
+            if (_stAdmin && _stAdmin.shareTeknisiPendamping !== undefined && _stAdmin.shareTeknisiPendamping !== null) {
+                sharePendampingSetting = Math.max(0, Math.min(100, parseFloat(_stAdmin.shareTeknisiPendamping) || 50)) / 100;
+            }
+        } catch (e) {}
+
+        function getValidTechList(s) {
+            var out = [];
+            [s.teknisi_nama, s.teknisi_nama_2].forEach(function(rawT) {
+                var t = (rawT || '').trim();
+                var tl = t.toLowerCase();
+                if (t && tl !== '-' && tl !== 'null' && tl !== 'tanpa teknisi' && tl !== '⚠️ tanpa teknisi' && tl !== 'toko / tanpa teknisi') {
+                    if (!out.some(function(x) { return x.toLowerCase() === tl; })) {
+                        out.push(t);
+                    }
+                }
+            });
+            return out;
+        }
 
         var totalUnit = 0, totalOmset = 0, totalSpp = 0, totalNetJasa = 0, totalBagiHasil = 0;
         matched.forEach(function(s) {
@@ -10504,13 +11556,35 @@
             var fin = (s.biaya_akhir !== undefined && s.biaya_akhir !== null && s.biaya_akhir > 0) ? Number(s.biaya_akhir) : Number(s.estimasi_biaya || 0);
             var spp = Number(s.sparepart_biaya || 0);
             var net = Math.max(0, fin - spp);
-            var tName = (s.teknisi_nama || '').trim();
-            var pct = getTechCommissionPercent(tName);
-            var bagi = Math.round(net * (pct / 100));
-            totalOmset += fin;
-            totalSpp += spp;
-            totalNetJasa += net;
-            totalBagiHasil += bagi;
+
+            var techs = getValidTechList(s);
+            var techSharePortion = 1;
+            var ticketBagiHasil = 0;
+
+            if (techs.length === 0) {
+                techSharePortion = chosenTech ? 0 : 1;
+                ticketBagiHasil = 0;
+            } else if (techs.length === 1) {
+                var pctSingle = getTechCommissionPercent(techs[0]);
+                ticketBagiHasil = Math.round(net * (pctSingle / 100));
+            } else {
+                var shareMain = Math.max(0, Math.min(1, 1 - sharePendampingSetting));
+                var sharePend = Math.max(0, Math.min(1, sharePendampingSetting));
+                var pct1 = getTechCommissionPercent(techs[0]);
+                var pct2 = getTechCommissionPercent(techs[1]);
+                if (chosenTech) {
+                    var isFirst = techs[0].toLowerCase() === chosenTech.toLowerCase();
+                    techSharePortion = isFirst ? shareMain : sharePend;
+                    ticketBagiHasil = Math.round(net * techSharePortion * ((isFirst ? pct1 : pct2) / 100));
+                } else {
+                    ticketBagiHasil = Math.round(net * shareMain * (pct1 / 100)) + Math.round(net * sharePend * (pct2 / 100));
+                }
+            }
+
+            totalOmset += Math.round(fin * techSharePortion);
+            totalSpp += Math.round(spp * techSharePortion);
+            totalNetJasa += Math.round(net * techSharePortion);
+            totalBagiHasil += ticketBagiHasil;
         });
 
         var totalHakToko = Math.max(0, totalNetJasa - totalBagiHasil);
@@ -10548,6 +11622,10 @@
     function filterServiceTableToTodayPicked() {
         var sel = document.getElementById('selectTechReviewAdmin');
         var chosenTech = sel ? sel.value.trim() : '';
+        // Admin sidebar: buka section antrean agar tabel terlihat
+        if (currentUser && currentUser.role === 'admin' && typeof goToAdminServiceSection === 'function') {
+            goToAdminServiceSection('antrean', { scroll: false });
+        }
         // Pindah dulu ke view servis, lalu filter
         if (typeof switchMainDashboard === 'function') switchMainDashboard('servis');
         setTimeout(function() {
@@ -10557,7 +11635,7 @@
             var selDate = document.getElementById('serviceDateFilter');
             if (selDate) selDate.value = 'today';
             if (typeof renderServiceTable === 'function') renderServiceTable();
-            showToast('Menampilkan tiket servis Diambil / Lunas hari ini' + (chosenTech ? ' (' + chosenTech + ')' : '') + '.', 'info');
+            showToast('Menampilkan tiket servis Diambil hari ini' + (chosenTech ? ' (' + chosenTech + ')' : '') + '.', 'info');
             var srvCard = document.getElementById('serviceListCard');
             if (srvCard) srvCard.scrollIntoView({ behavior: 'smooth' });
         }, 200);
@@ -10582,6 +11660,9 @@
         var isAdmin = (role === 'admin');
         var isTeknisi = (role === 'teknisi');
         var isMitra = (role === 'mitra');
+
+        // Kembalikan tampilan kartu Dashboard Servis ke default sebelum aturan role diterapkan
+        if (typeof resetAdminServiceSectionVisibility === 'function') resetAdminServiceSectionVisibility();
 
         // Sesuaikan Role Badge pada Header (Hanya Nama Role Bersih Sesuai Akun Masuk)
         if (badge) {
@@ -10683,9 +11764,18 @@
         if (cardAdminToday) {
             cardAdminToday.style.display = (isAdmin && !isSuperadmin) ? 'block' : 'none';
         }
+
+        // Tampilkan Card Masa Garansi Habis: KHUSUS Role Admin (Kasir Toko)
+        var cardGaransiHabis = document.getElementById('cardMasaGaransiHabis');
+        if (cardGaransiHabis) {
+            cardGaransiHabis.style.display = (isAdmin && !isSuperadmin && currentAdminServiceSection === 'garansi') ? 'block' : 'none';
+        }
+
         if (isAdmin && !isSuperadmin) {
             updateAdminTechReviewDropdown();
             renderHasilServisHariIniAdmin();
+            renderMasaGaransiHabisCard();
+            applyAdminServiceSectionVisibility();
         }
         if (isTeknisi) {
             // Segarkan data akun teknisi dari server agar persen_jasa selalu sinkron
@@ -10779,7 +11869,15 @@
         var btnSyncHeader = document.getElementById('btnSyncHeader');
 
         if (isSuperadmin) {
-            if (appCont) appCont.classList.add('superadmin-mode');
+            if (appCont) {
+                appCont.classList.add('superadmin-mode');
+                appCont.classList.remove('admin-mode');
+            }
+            var adminSidebarSa = document.getElementById('adminSidebar');
+            if (adminSidebarSa) {
+                adminSidebarSa.style.display = 'none';
+                adminSidebarSa.classList.remove('sidebar-collapsed');
+            }
             var btnToggleSidebar = document.getElementById('btnToggleSidebar');
             if (btnToggleSidebar) btnToggleSidebar.style.display = 'inline-flex';
 
@@ -10816,8 +11914,54 @@
             var targetSaView = 'overview';
             sessionStorage.setItem('autocash_superadmin_view', 'overview');
             switchSuperadminView('overview');
+        } else if (isAdmin) {
+            // ========================================================
+            // KHUSUS ROLE ADMIN: SIDEBAR KASIR (PEMBUKUAN + SERVIS)
+            // ========================================================
+            if (appCont) {
+                appCont.classList.remove('superadmin-mode');
+                appCont.classList.add('admin-mode');
+            }
+            var adminToggleBtn = document.getElementById('btnToggleSidebar');
+            if (adminToggleBtn) adminToggleBtn.style.display = 'inline-flex';
+
+            var isAdminSidebarCollapsed = localStorage.getItem('autocash_admin_sidebar_collapsed') === 'true';
+            var adminSidebar = document.getElementById('adminSidebar');
+            if (adminSidebar) {
+                adminSidebar.style.display = 'flex';
+                if (isAdminSidebarCollapsed) adminSidebar.classList.add('sidebar-collapsed');
+                else adminSidebar.classList.remove('sidebar-collapsed');
+            }
+            if (mainNav) mainNav.style.display = 'none';
+            if (btnSettingsHeader) btnSettingsHeader.style.display = 'none';
+            if (btnSyncHeader) btnSyncHeader.style.display = 'none';
+            var adminLogoutHeader = document.getElementById('btnLogoutHeader');
+            if (adminLogoutHeader) adminLogoutHeader.style.display = 'none';
+            var adminTitleEl = document.getElementById('headerTitleText');
+            if (adminTitleEl) {
+                adminTitleEl.style.display = 'none';
+                adminTitleEl.innerText = '';
+            }
+
+            // Samakan identitas toko & logo di sidebar admin
+            var adminBrandEl = document.getElementById('adminSidebarBrandName');
+            var adminLogoEl = document.getElementById('adminSidebarLogoImg');
+            var adminStoreName = (window.currentStoreProfile && window.currentStoreProfile.name) ? window.currentStoreProfile.name : ((window.appSettings && (window.appSettings.store_name || window.appSettings.identity_store_name)) || localStorage.getItem('autocash_store_name') || 'DHANZCELL SMARTPHONE');
+            if (adminBrandEl) adminBrandEl.innerText = adminStoreName;
+            var adminLogoSrc = (window.appSettings && window.appSettings.identity_logo_path) ? window.appSettings.identity_logo_path : (localStorage.getItem('autocash_logo_path') || 'default_logo.ico');
+            if (adminLogoEl) adminLogoEl.src = adminLogoSrc;
+
+            if (typeof updateAdminSidebarActive === 'function') updateAdminSidebarActive(currentMainDashboard);
         } else {
-            if (appCont) appCont.classList.remove('superadmin-mode');
+            if (appCont) {
+                appCont.classList.remove('superadmin-mode');
+                appCont.classList.remove('admin-mode');
+            }
+            var adminSidebarReset = document.getElementById('adminSidebar');
+            if (adminSidebarReset) {
+                adminSidebarReset.style.display = 'none';
+                adminSidebarReset.classList.remove('sidebar-collapsed');
+            }
             var btnToggleSidebar = document.getElementById('btnToggleSidebar');
             if (btnToggleSidebar) btnToggleSidebar.style.display = 'none';
             if (saSidebar) {
@@ -11230,6 +12374,9 @@
         }
         renderOverviewDailyHighlights();
         calculateMasterKas();
+        if (currentUser && currentUser.role === 'admin' && typeof renderHasilServisHariIniAdmin === 'function') {
+            renderHasilServisHariIniAdmin();
+        }
     }
 
     // ========================================================
@@ -11554,13 +12701,50 @@
         if (typeof Chart === 'undefined') return;
         if (!currentUser || currentUser.role !== 'superadmin') return;
 
-        var sorted = transactions.slice().sort(function(a, b) {
-            return a.tanggal.localeCompare(b.tanggal);
+        // Tentukan tahun acuan (dari transaksi terbaru, atau tahun saat ini)
+        var targetYear = new Date().getFullYear();
+        if (transactions && transactions.length > 0) {
+            var years = transactions.map(function(t) {
+                return t.tanggal ? parseInt(String(t.tanggal).slice(0, 4), 10) : 0;
+            }).filter(Boolean);
+            if (years.length > 0) {
+                targetYear = Math.max.apply(null, years);
+            }
+        }
+
+        // 12 Bulan penuh (Jan - Des)
+        var namaBulanList = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+        var bulanMap = {};
+        for (var m = 1; m <= 12; m++) {
+            var mm = m < 10 ? '0' + m : '' + m;
+            var key = targetYear + '-' + mm;
+            bulanMap[key] = 0;
+        }
+
+        // Agregasi hasil (laba bersih) per bulan
+        transactions.forEach(function(t) {
+            if (!t.tanggal) return;
+            var key = String(t.tanggal).slice(0, 7); // "YYYY-MM"
+            if (bulanMap.hasOwnProperty(key)) {
+                bulanMap[key] += Number(t.hasil || 0);
+            }
         });
 
-        var labels = sorted.map(function(t) { return t.tanggal; });
-        var omsetData = sorted.map(function(t) { return t.omset || 0; });
-        var hasilData = sorted.map(function(t) { return t.hasil || 0; });
+        var keys = Object.keys(bulanMap).sort();
+        var labels = keys.map(function(k, idx) {
+            return namaBulanList[idx] + ' ' + targetYear;
+        });
+        var dataBulan = keys.map(function(k) { return bulanMap[k]; });
+
+        // 12 Warna berbeda unik untuk tiap bulan (Jan - Des)
+        var monthColors = [
+            '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899',
+            '#06b6d4', '#84cc16', '#f97316', '#6366f1', '#14b8a6', '#d946ef'
+        ];
+        var monthBorders = [
+            '#2563eb', '#059669', '#d97706', '#dc2626', '#7c3aed', '#db2777',
+            '#0891b2', '#65a30d', '#ea580c', '#4f46e5', '#0d9488', '#c026d3'
+        ];
 
         var canvas = document.getElementById('financialChart');
         if (!canvas) return;
@@ -11575,37 +12759,19 @@
         }
 
         chartInstance = new Chart(ctx, {
-            type: 'line',
+            type: 'bar',
             data: {
                 labels: labels,
-                datasets: [
-                    {
-                        label: 'Omset',
-                        data: omsetData,
-                        borderColor: '#107c41',
-                        backgroundColor: isDark ? 'rgba(16, 124, 65, 0.25)' : 'rgba(16, 124, 65, 0.1)',
-                        fill: true,
-                        tension: 0.35,
-                        pointBackgroundColor: '#107c41',
-                        pointBorderColor: '#ffffff',
-                        pointRadius: 4,
-                        pointHoverRadius: 6,
-                        borderWidth: 2.5
-                    },
-                    {
-                        label: 'Hasil Bersih',
-                        data: hasilData,
-                        borderColor: '#0078d4',
-                        backgroundColor: isDark ? 'rgba(0, 120, 212, 0.25)' : 'rgba(0, 120, 212, 0.1)',
-                        fill: true,
-                        tension: 0.35,
-                        pointBackgroundColor: '#0078d4',
-                        pointBorderColor: '#ffffff',
-                        pointRadius: 4,
-                        pointHoverRadius: 6,
-                        borderWidth: 2.5
-                    }
-                ]
+                datasets: [{
+                    label: 'Laba Bersih ' + targetYear,
+                    data: dataBulan,
+                    backgroundColor: monthColors,
+                    borderColor: monthBorders,
+                    borderWidth: 1.5,
+                    borderRadius: 6,
+                    barPercentage: 0.75,
+                    categoryPercentage: 0.85
+                }]
             },
             options: {
                 responsive: true,
@@ -11616,13 +12782,7 @@
                 },
                 plugins: {
                     legend: {
-                        position: 'top',
-                        labels: {
-                            color: textColor,
-                            font: { family: "'Segoe UI', sans-serif", size: 12, weight: 'bold' },
-                            usePointStyle: true,
-                            padding: 16
-                        }
+                        display: false
                     },
                     tooltip: {
                         backgroundColor: isDark ? '#222' : '#ffffff',
@@ -11632,18 +12792,17 @@
                         borderWidth: 1,
                         padding: 10,
                         boxPadding: 4,
-                        usePointStyle: true,
                         callbacks: {
                             label: function(context) {
-                                return ' ' + context.dataset.label + ': ' + formatRupiah(context.raw);
+                                return 'Laba Bersih: ' + formatRupiah(context.raw);
                             }
                         }
                     }
                 },
                 scales: {
                     x: {
-                        grid: { color: gridColor },
-                        ticks: { color: textColor, font: { size: 11 } }
+                        grid: { display: false },
+                        ticks: { color: textColor, font: { size: 11, weight: '600' } }
                     },
                     y: {
                         grid: { color: gridColor },
@@ -11652,10 +12811,13 @@
                             font: { size: 11 },
                             callback: function(val) {
                                 if (val >= 1000000) return 'Rp ' + (val / 1000000).toFixed(1) + 'M';
+                                if (val <= -1000000) return '-Rp ' + (Math.abs(val) / 1000000).toFixed(1) + 'M';
                                 if (val >= 1000) return 'Rp ' + (val / 1000).toFixed(0) + 'K';
+                                if (val <= -1000) return '-Rp ' + (Math.abs(val) / 1000).toFixed(0) + 'K';
                                 return 'Rp ' + val;
                             }
-                        }
+                        },
+                        beginAtZero: true
                     }
                 }
             }
@@ -12057,7 +13219,7 @@
                     var roleBadge = getRoleBadgeHtml(u.role);
                     var waClean = (u.phone || '').replace(/[^0-9]/g, '');
                     if (waClean.startsWith('0')) waClean = '62' + waClean.slice(1);
-                    var waBtn = waClean ? '<a href="https://wa.me/' + waClean + '" target="_blank" class="btn btn-sm" style="background:#e6f4ed; color:#107c41; text-decoration:none; padding:4px 8px; font-size:11px; display:inline-flex; align-items:center; gap:4px;">💬 WA: ' + escapeHtml(u.phone) + '</a>' : '<span style="font-size:11px; color:var(--text-muted);">-</span>';
+                    var waBtn = waClean ? '<a href="https://wa.me/' + waClean + '" target="_blank" class="btn btn-sm" style="background:#e6f4ed; color:#107c41; text-decoration:none; padding:4px 8px; font-size:11px; display:inline-flex; align-items:center; gap:4px;"><span class="wa-icon" aria-hidden="true"></span> WA: ' + escapeHtml(u.phone) + '</a>' : '<span style="font-size:11px; color:var(--text-muted);">-</span>';
 
                     htmlPending += '<div style="background: var(--card-bg, #fff); border: 1px solid var(--border-color); border-left: 4px solid #f59e0b; border-radius: 8px; padding: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.05);">' +
                         '<div>' +
@@ -12395,8 +13557,9 @@
         var myName = (currentUser ? (currentUser.fullname || currentUser.username) : '').toLowerCase();
         var myUser = (currentUser ? currentUser.username : '').toLowerCase();
         var sTek = (s.teknisi_nama || '').toLowerCase();
+        var sTek2 = (s.teknisi_nama_2 || '').toLowerCase();
         var sCrt = (s.created_by || '').toLowerCase();
-        var isMyTicket = (sTek === myName || sTek === myUser || sCrt === myUser);
+        var isMyTicket = (sTek === myName || sTek === myUser || sTek2 === myName || sTek2 === myUser || sCrt === myUser);
         var isUnassigned = !s.teknisi_nama || s.teknisi_nama.trim() === '' || s.teknisi_nama === '-' || s.teknisi_nama.toLowerCase() === 'null';
 
         currentDetailServiceId = s.id;
@@ -12411,6 +13574,7 @@
             var badgeClass = 'badge-baru';
             if (st === 'Instan' || s.menu_servis === 'Servis Instan') badgeClass = 'badge-instan';
             else if (st === 'Claim Garansi') badgeClass = 'badge-claim';
+            else if (st === 'Konfirmasi') badgeClass = 'badge-instan';
             else if (st === 'Sedang Dikerjakan') badgeClass = 'badge-proses';
             else if (st === 'Selesai') badgeClass = 'badge-selesai';
             else if (st === 'Diambil') badgeClass = 'badge-diambil';
@@ -12432,7 +13596,7 @@
         var cleanPhone = (s.no_hp || '').replace(/[^0-9]/g, '');
         if (cleanPhone.startsWith('0')) cleanPhone = '62' + cleanPhone.slice(1);
         if (cleanPhone && waContainer) {
-            waContainer.innerHTML = '<a href="javascript:void(0)" onclick="openWhatsAppNotificationModal(' + s.id + ')" class="btn btn-sm" style="margin-left: 6px; padding: 2px 7px; font-size: 11px; background: #e6f4ed; color: #107c41; border: 1px solid #a3cfbb; text-decoration: none; border-radius: 4px;">💬 Hubungi WA</a>';
+            waContainer.innerHTML = '<a href="javascript:void(0)" onclick="openWhatsAppNotificationModal(' + s.id + ')" class="btn btn-sm" style="margin-left: 6px; padding: 2px 7px; font-size: 11px; background: #e6f4ed; color: #107c41; border: 1px solid #a3cfbb; text-decoration: none; border-radius: 4px;"><span class="wa-icon" aria-hidden="true"></span> Hubungi WA</a>';
         } else if (waContainer) {
             waContainer.innerHTML = '';
         }
@@ -12468,10 +13632,60 @@
         if (menuEl) menuEl.innerText = s.menu_servis || 'Diagnosa';
 
         var tglMasukEl = document.getElementById('dtlTanggalMasuk');
-        if (tglMasukEl) tglMasukEl.innerText = s.tanggal_masuk || '-';
+        if (tglMasukEl) {
+            tglMasukEl.innerText = s.tanggal_masuk || '-';
+        }
+
+        var tglDikerjakanEl = document.getElementById('dtlTanggalDikerjakan');
+        if (tglDikerjakanEl) {
+            var dkVal = (s.tanggal_dikerjakan || '').slice(0, 10);
+            if (!dkVal && s.status_servis === 'Sedang Dikerjakan') {
+                dkVal = (s.updated_at || s.tanggal_masuk || '').slice(0, 10);
+            }
+            if (dkVal) {
+                tglDikerjakanEl.innerText = dkVal;
+                tglDikerjakanEl.style.color = '';
+                tglDikerjakanEl.style.fontWeight = '700';
+            } else if (s.status_servis === 'Baru' || s.status_servis === 'Claim Garansi') {
+                tglDikerjakanEl.innerText = 'Belum Dikerjakan';
+                tglDikerjakanEl.style.color = 'var(--text-muted)';
+                tglDikerjakanEl.style.fontWeight = '400';
+            } else {
+                tglDikerjakanEl.innerText = '-';
+                tglDikerjakanEl.style.color = 'var(--text-muted)';
+                tglDikerjakanEl.style.fontWeight = '400';
+            }
+        }
 
         var tglSelesaiEl = document.getElementById('dtlTanggalSelesai');
-        if (tglSelesaiEl) tglSelesaiEl.innerText = s.tanggal_selesai || 'Belum Selesai';
+        if (tglSelesaiEl) {
+            var slsVal = (s.tanggal_selesai || '').slice(0, 10);
+            if (slsVal) {
+                tglSelesaiEl.innerText = slsVal;
+                tglSelesaiEl.style.color = '';
+                tglSelesaiEl.style.fontWeight = '700';
+            } else {
+                tglSelesaiEl.innerText = 'Belum Selesai';
+                tglSelesaiEl.style.color = 'var(--text-muted)';
+                tglSelesaiEl.style.fontWeight = '400';
+            }
+        }
+
+        var tglDiambilEl = document.getElementById('dtlTanggalDiambil');
+        if (tglDiambilEl) {
+            var ambVal = (s.status_servis === 'Diambil')
+                ? getServicePickedDate(s)
+                : ((s.tanggal_diambil || '').slice(0, 10));
+            if (ambVal) {
+                tglDiambilEl.innerText = ambVal;
+                tglDiambilEl.style.color = '#107c41';
+                tglDiambilEl.style.fontWeight = '700';
+            } else {
+                tglDiambilEl.innerText = 'Belum Diambil';
+                tglDiambilEl.style.color = 'var(--text-muted)';
+                tglDiambilEl.style.fontWeight = '400';
+            }
+        }
 
         // Keluhan Pelanggan
         var keluhanEl = document.getElementById('dtlKeluhan');
@@ -12482,11 +13696,32 @@
         var catTeknisi = (s.catatan_teknisi && s.catatan_teknisi.trim()) ? s.catatan_teknisi.trim() : 'Belum ada catatan teknisi.';
         if (catatanEl) catatanEl.innerText = catTeknisi;
 
+        // Masa Garansi (reminder hari kedaluwarsa / tersisa + WA tanya kondisi unit)
+        var dtlMasaEl = document.getElementById('dtlMasaGaransiInfo');
+        if (dtlMasaEl) dtlMasaEl.innerHTML = buildWarrantyInfoHtml(s, false);
+
         var techBadge = document.getElementById('dtlTeknisiBadge');
+        var techBadge2 = document.getElementById('dtlTeknisiBadge2');
+        var hasTek1 = s.teknisi_nama && s.teknisi_nama.trim() !== '' && s.teknisi_nama !== '-' && s.teknisi_nama.toLowerCase() !== 'null';
+        var hasTek2 = s.teknisi_nama_2 && s.teknisi_nama_2.trim() !== '' && s.teknisi_nama_2 !== '-' && s.teknisi_nama_2.toLowerCase() !== 'null';
+        var tek1Name = hasTek1 ? s.teknisi_nama : '⚠️ Belum Ada Teknisi';
+        var tek2Name = hasTek2 ? s.teknisi_nama_2 : '';
+        
         if (techBadge) {
-            techBadge.innerText = s.teknisi_nama ? ('👨‍🔧 ' + s.teknisi_nama) : '⚠️ Belum Ada Teknisi';
-            techBadge.style.background = s.teknisi_nama ? '#c8e6c9' : '#fff3cd';
-            techBadge.style.color = s.teknisi_nama ? '#1b5e20' : '#856404';
+            techBadge.innerText = '👨‍🔧 ' + tek1Name;
+            techBadge.style.background = hasTek1 ? '#c8e6c9' : '#fff3cd';
+            techBadge.style.color = hasTek1 ? '#1b5e20' : '#856404';
+        }
+        // Tambah badge teknisi ke-2 jika ada elemen
+        if (techBadge2) {
+            if (hasTek2) {
+                techBadge2.innerText = '👨‍🔧 ' + tek2Name;
+                techBadge2.style.display = 'inline-block';
+                techBadge2.style.background = '#e8eaf6';
+                techBadge2.style.color = '#283593';
+            } else {
+                techBadge2.style.display = 'none';
+            }
         }
 
         // Rincian Sparepart (SPP)
@@ -12516,17 +13751,14 @@
             if (finBiayaEl) finBiayaEl.innerText = 'Rp ' + Number(finBiaya).toLocaleString('id-ID');
         }
 
-        // Tampilkan garansi di detail popup
+        // Ringkasan garansi di area biaya (rincian lengkap ada di box Masa Garansi)
         var dtlGBox = document.getElementById('dtlGaransiContainer');
         var dtlGTxt = document.getElementById('dtlGaransiText');
-        var isDone = (s.status_servis === 'Selesai' || s.status_servis === 'Diambil');
         if (dtlGBox && dtlGTxt) {
-            if (isDone && s.garansi) {
-                dtlGBox.style.display = 'block';
-                dtlGTxt.innerText = '🛡️ ' + s.garansi;
-            } else {
-                dtlGBox.style.display = 'none';
-            }
+            var wInfo = getWarrantyInfo(s);
+            dtlGBox.style.display = 'block';
+            dtlGTxt.innerText = wInfo.detail;
+            dtlGTxt.style.color = wInfo.color;
         }
 
         var stBayarEl = document.getElementById('dtlStatusBayar');
@@ -12540,7 +13772,12 @@
         var takeContainer = document.getElementById('dtlTakeBtnContainer');
         var isUnassigned = !s.teknisi_nama || s.teknisi_nama.trim() === '' || s.teknisi_nama === '-' || s.teknisi_nama.toLowerCase() === 'null';
         var isTeknisi = currentUser && currentUser.role === 'teknisi';
-        var isMySrv = isTeknisi && !isUnassigned && (((currentUser.fullname || '').trim().toLowerCase() === s.teknisi_nama.toLowerCase()) || ((currentUser.username || '').trim().toLowerCase() === s.teknisi_nama.toLowerCase()));
+        var isMySrv = isTeknisi && !isUnassigned && (
+            ((currentUser.fullname || '').trim().toLowerCase() === (s.teknisi_nama || '').toLowerCase()) ||
+            ((currentUser.username || '').trim().toLowerCase() === (s.teknisi_nama || '').toLowerCase()) ||
+            ((currentUser.fullname || '').trim().toLowerCase() === (s.teknisi_nama_2 || '').toLowerCase()) ||
+            ((currentUser.username || '').trim().toLowerCase() === (s.teknisi_nama_2 || '').toLowerCase())
+        );
 
         if (isUnassigned && (s.status_servis === 'Baru' || s.status_servis === 'Sedang Dikerjakan') && isTeknisi) {
             if (takeContainer) {
@@ -12844,7 +14081,7 @@
                 var cleanPhoneNum = safeHp.replace(/\D/g, '');
                 if (cleanPhoneNum.startsWith('0')) cleanPhoneNum = '62' + cleanPhoneNum.slice(1);
                 phoneDisplay = '<span style="font-weight: 600;">' + safeHp + '</span> ' +
-                    '<a href="https://wa.me/' + cleanPhoneNum + '" target="_blank" class="btn btn-sm" style="font-size: 10px; padding: 2px 6px; background: #25D366; color: #fff; border-radius: 4px; text-decoration: none; margin-left: 4px;" title="Kirim Pesan WhatsApp">WA ↗</a>';
+                    '<a href="https://wa.me/' + cleanPhoneNum + '" target="_blank" class="btn btn-sm" style="font-size: 10px; padding: 2px 6px; background: #25D366; color: #fff; border-radius: 4px; text-decoration: none; margin-left: 4px;" title="Kirim Pesan WhatsApp"><span class="wa-icon on-green" aria-hidden="true"></span></a>';
             }
 
             var lastDateStr = '-';
@@ -13046,15 +14283,17 @@
 
 
     function toggleSuperadminSidebar() {
-        var saSidebar = document.getElementById('superadminSidebar');
-        if (!saSidebar) return;
-        var isCollapsed = saSidebar.classList.contains('sidebar-collapsed');
+        var isAdmin = !!(currentUser && currentUser.role === 'admin');
+        var sidebar = document.getElementById(isAdmin ? 'adminSidebar' : 'superadminSidebar');
+        if (!sidebar) return;
+        var storageKey = isAdmin ? 'autocash_admin_sidebar_collapsed' : 'autocash_sidebar_collapsed';
+        var isCollapsed = sidebar.classList.contains('sidebar-collapsed');
         if (isCollapsed) {
-            saSidebar.classList.remove('sidebar-collapsed');
-            localStorage.setItem('autocash_sidebar_collapsed', 'false');
+            sidebar.classList.remove('sidebar-collapsed');
+            localStorage.setItem(storageKey, 'false');
         } else {
-            saSidebar.classList.add('sidebar-collapsed');
-            localStorage.setItem('autocash_sidebar_collapsed', 'true');
+            sidebar.classList.add('sidebar-collapsed');
+            localStorage.setItem(storageKey, 'true');
         }
     }
 

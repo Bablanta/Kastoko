@@ -9,3 +9,8 @@ backup/*
 
 # Temporary files
 scratch/
+
+# Desktop build artifacts
+build/
+dist/
+*.spec
